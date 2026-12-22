@@ -1,0 +1,259 @@
+import shutil
+import tempfile
+from decimal import Decimal
+from io import BytesIO
+
+from django.conf import settings
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.test import TestCase
+from django.urls import reverse
+from PIL import Image
+
+from accounts.models import User
+from core.models import ContactMessage
+from enquiries.models import BuyerEnquiry
+from listings.models import Category, MachineryListing
+from sellers.models import SellerProfile
+
+
+def make_test_image(name="machine.png"):
+    buf = BytesIO()
+    img = Image.new("RGB", (64, 64), color=(20, 33, 61))
+    img.save(buf, format="PNG")
+    buf.seek(0)
+    return SimpleUploadedFile(name, buf.read(), content_type="image/png")
+
+
+class MarketplaceWeek1Tests(TestCase):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.temp_media = tempfile.mkdtemp()
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.temp_media, ignore_errors=True)
+        super().tearDownClass()
+
+    def setUp(self):
+        self.category = Category.objects.create(name="CNC & Lathe Machines", description="Precision turning units")
+        self.buyer = User.objects.create_user(
+            username="buyer1",
+            email="buyer1@example.com",
+            password="StrongPassword!123",
+            role=User.Role.BUYER,
+            city="Surat",
+            state="Gujarat",
+        )
+        self.seller = User.objects.create_user(
+            username="seller1",
+            email="seller1@example.com",
+            password="StrongPassword!123",
+            role=User.Role.SELLER,
+            company_name="Patel Industrial Works",
+            city="Ahmedabad",
+            state="Gujarat",
+        )
+        self.seller_profile = SellerProfile.objects.create(
+            user=self.seller,
+            business_name="Patel Industrial Works",
+            city="Ahmedabad",
+            state="Gujarat",
+        )
+        self.other_seller = User.objects.create_user(
+            username="seller2",
+            email="seller2@example.com",
+            password="StrongPassword!123",
+            role=User.Role.SELLER,
+        )
+        self.admin = User.objects.create_user(
+            username="admin1",
+            email="admin1@example.com",
+            password="StrongPassword!123",
+            role=User.Role.ADMIN,
+            is_staff=True,
+        )
+        self.listing = MachineryListing.objects.create(
+            seller=self.seller,
+            category=self.category,
+            title="CNC Lathe LMW LL20T",
+            brand="LMW",
+            model_name="LL20T",
+            year_of_manufacture=2021,
+            condition=MachineryListing.Condition.GOOD,
+            price=Decimal("850000.00"),
+            location_city="Ahmedabad",
+            location_state="Gujarat",
+            specifications="Max turning dia 320mm, 15kW spindle",
+            status=MachineryListing.Status.ACTIVE,
+        )
+
+    def test_all_six_apps_registered_and_public_pages_ok(self):
+        for app in ("core", "accounts", "listings", "enquiries", "sellers", "admin_panel"):
+            self.assertTrue(any(entry.startswith(app) for entry in settings.INSTALLED_APPS), f"Missing {app}")
+
+        for url_name in ("core:home", "core:about", "core:contact", "listings:list", "sellers:list", "accounts:login", "accounts:register"):
+            resp = self.client.get(reverse(url_name))
+            self.assertEqual(resp.status_code, 200, f"{url_name} returned {resp.status_code}")
+
+    def test_contact_form_valid_and_invalid(self):
+        bad = self.client.post(
+            reverse("core:contact"),
+            {"name": "A", "email": "not-an-email", "subject": "Hi", "message": "Test"},
+        )
+        self.assertEqual(bad.status_code, 200)
+        self.assertEqual(ContactMessage.objects.count(), 0)
+
+        good = self.client.post(
+            reverse("core:contact"),
+            {"name": "Ravi", "email": "ravi@example.com", "subject": "Bulk Enquiry", "message": "Looking for CNC."},
+        )
+        self.assertRedirects(good, reverse("core:contact"))
+        self.assertEqual(ContactMessage.objects.count(), 1)
+
+    def test_seller_registration_creates_seller_profile_and_rejects_duplicate_email(self):
+        resp = self.client.post(
+            reverse("accounts:register"),
+            {
+                "username": "newseller",
+                "first_name": "Kiran",
+                "last_name": "Shah",
+                "email": "newseller@example.com",
+                "role": User.Role.SELLER,
+                "phone": "9876543210",
+                "company_name": "Shah Machines",
+                "city": "Rajkot",
+                "state": "Gujarat",
+                "password1": "ValidPass!2026",
+                "password2": "ValidPass!2026",
+            },
+        )
+        self.assertRedirects(resp, reverse("sellers:dashboard"))
+        user = User.objects.get(username="newseller")
+        self.assertTrue(SellerProfile.objects.filter(user=user).exists())
+
+        self.client.logout()
+        dup = self.client.post(
+            reverse("accounts:register"),
+            {
+                "username": "dupbuyer",
+                "email": "buyer1@example.com",
+                "role": User.Role.BUYER,
+                "password1": "ValidPass!2026",
+                "password2": "ValidPass!2026",
+            },
+        )
+        self.assertEqual(dup.status_code, 200)
+        self.assertFalse(User.objects.filter(username="dupbuyer").exists())
+
+    def test_permission_boundaries(self):
+        # Unauthenticated redirected to login
+        self.assertRedirects(
+            self.client.get(reverse("listings:create")),
+            f"{reverse('accounts:login')}?next={reverse('listings:create')}",
+        )
+        self.assertRedirects(
+            self.client.get(reverse("admin_panel:dashboard")),
+            f"{reverse('accounts:login')}?next={reverse('admin_panel:dashboard')}",
+        )
+
+        # Buyer blocked from seller & admin routes
+        self.client.force_login(self.buyer)
+        self.assertEqual(self.client.get(reverse("listings:create")).status_code, 403)
+        self.assertEqual(self.client.get(reverse("sellers:dashboard")).status_code, 403)
+        self.assertEqual(self.client.get(reverse("admin_panel:dashboard")).status_code, 403)
+
+        # Other seller cannot edit or delete seller1's listing
+        self.client.force_login(self.other_seller)
+        self.assertEqual(self.client.get(reverse("listings:edit", args=[self.listing.pk])).status_code, 403)
+        self.assertEqual(self.client.get(reverse("listings:delete", args=[self.listing.pk])).status_code, 403)
+        self.assertEqual(self.client.get(reverse("admin_panel:dashboard")).status_code, 403)
+
+    def test_listing_create_with_image_and_invalid_price(self):
+        with self.settings(MEDIA_ROOT=self.temp_media):
+            self.client.force_login(self.seller)
+            bad = self.client.post(
+                reverse("listings:create"),
+                {
+                    "title": "Bad Price Machine",
+                    "category": self.category.pk,
+                    "brand": "Ace",
+                    "year_of_manufacture": 2020,
+                    "condition": MachineryListing.Condition.GOOD,
+                    "price": "-500.00",
+                    "location_city": "Rajkot",
+                    "location_state": "Gujarat",
+                    "specifications": "Test specs",
+                    "status": MachineryListing.Status.ACTIVE,
+                },
+            )
+            self.assertEqual(bad.status_code, 200)
+            self.assertFalse(MachineryListing.objects.filter(title="Bad Price Machine").exists())
+
+            good = self.client.post(
+                reverse("listings:create"),
+                {
+                    "title": "Hydraulic Press 100T",
+                    "category": self.category.pk,
+                    "brand": "HMT",
+                    "model_name": "HP-100",
+                    "year_of_manufacture": 2019,
+                    "condition": MachineryListing.Condition.REFURBISHED,
+                    "price": "425000.00",
+                    "location_city": "Rajkot",
+                    "location_state": "Gujarat",
+                    "specifications": "100 Ton capacity, 3-phase motor",
+                    "status": MachineryListing.Status.ACTIVE,
+                    "main_image": make_test_image("press.png"),
+                },
+            )
+            created = MachineryListing.objects.get(title="Hydraulic Press 100T")
+            self.assertRedirects(good, reverse("listings:detail", args=[created.pk]))
+            self.assertTrue(bool(created.main_image))
+
+    def test_buyer_enquiry_and_seller_status_update(self):
+        self.client.force_login(self.buyer)
+        bad = self.client.post(
+            reverse("enquiries:submit", args=[self.listing.pk]),
+            {"contact_phone": "9998887776", "offered_price": "-10", "message": "Interested"},
+        )
+        self.assertEqual(bad.status_code, 400)
+        self.assertEqual(BuyerEnquiry.objects.count(), 0)
+
+        ok = self.client.post(
+            reverse("enquiries:submit", args=[self.listing.pk]),
+            {"contact_phone": "9998887776", "offered_price": "800000", "message": "Can inspect Friday."},
+        )
+        self.assertRedirects(ok, reverse("enquiries:my_enquiries"))
+        enq = BuyerEnquiry.objects.get()
+        self.assertEqual(enq.status, BuyerEnquiry.Status.OPEN)
+
+        # Seller updates status
+        self.client.force_login(self.seller)
+        upd = self.client.post(
+            reverse("enquiries:update_status", args=[enq.pk]),
+            {"status": BuyerEnquiry.Status.CONTACTED},
+        )
+        self.assertRedirects(upd, reverse("enquiries:seller_enquiries"))
+        enq.refresh_from_db()
+        self.assertEqual(enq.status, BuyerEnquiry.Status.CONTACTED)
+
+    def test_admin_panel_and_seller_verification(self):
+        self.client.force_login(self.admin)
+        resp = self.client.get(reverse("admin_panel:dashboard"))
+        self.assertEqual(resp.status_code, 200)
+        self.assertFalse(self.seller_profile.is_verified)
+
+        toggle = self.client.post(reverse("admin_panel:toggle_seller_verify", args=[self.seller_profile.pk]))
+        self.assertRedirects(toggle, reverse("admin_panel:dashboard"))
+        self.seller_profile.refresh_from_db()
+        self.assertTrue(self.seller_profile.is_verified)
+
+    def test_listing_filters(self):
+        resp = self.client.get(reverse("listings:list"), {"q": "LMW", "city": "Ahmedabad"})
+        self.assertEqual(resp.status_code, 200)
+        self.assertContains(resp, "CNC Lathe LMW LL20T")
+
+        empty = self.client.get(reverse("listings:list"), {"q": "NonExistentMachine"})
+        self.assertEqual(empty.status_code, 200)
+        self.assertNotContains(empty, "CNC Lathe LMW LL20T")

@@ -1,0 +1,46 @@
+from django.contrib import messages
+from django.db.models import Count
+from django.shortcuts import redirect, render
+
+from listings.models import Category, MachineryListing
+from sellers.models import SellerProfile
+
+from .forms import ContactMessageForm
+
+
+def home(request):
+    featured_listings = (
+        MachineryListing.objects.filter(status=MachineryListing.Status.ACTIVE)
+        .select_related("category", "seller")[:6]
+    )
+    categories = Category.objects.annotate(active_count=Count("listings"))[:8]
+    stats = {
+        "listings": MachineryListing.objects.filter(status=MachineryListing.Status.ACTIVE).count(),
+        "categories": Category.objects.count(),
+        "sellers": SellerProfile.objects.count(),
+    }
+    return render(
+        request,
+        "core/home.html",
+        {
+            "featured_listings": featured_listings,
+            "categories": categories,
+            "stats": stats,
+        },
+    )
+
+
+def about(request):
+    return render(request, "core/about.html")
+
+
+def contact(request):
+    if request.method == "POST":
+        form = ContactMessageForm(request.POST)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Thank you for contacting UsedMachineIndia. We will get back to you soon.")
+            return redirect("core:contact")
+    else:
+        form = ContactMessageForm()
+    return render(request, "core/contact.html", {"form": form})

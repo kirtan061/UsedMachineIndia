@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Admin Management Panel — UsedMachineIndia{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h1 class="h3 fw-bold mb-0">Admin Management Panel</h1>
+    <small class="text-muted">Centralized overview of users, sellers, machinery listings, and buyer enquiries.</small>
+  </div>
+  <a href="/django-admin/" class="btn btn-sm btn-outline-dark">Django Admin</a>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3"><div class="umi-card umi-stat-card p-3"><div class="h3 fw-bold mb-0">{{ stats.total_users }}</div><small class="text-muted">Users ({{ stats.buyers }}B / {{ stats.sellers }}S)</small></div></div>
+  <div class="col-6 col-lg-3"><div class="umi-card umi-stat-card p-3"><div class="h3 fw-bold mb-0">{{ stats.verified_sellers }}</div><small class="text-muted">Verified Sellers</small></div></div>
+  <div class="col-6 col-lg-3"><div class="umi-card umi-stat-card p-3"><div class="h3 fw-bold mb-0">{{ stats.active_listings }}/{{ stats.total_listings }}</div><small class="text-muted">Active Listings</small></div></div>
+  <div class="col-6 col-lg-3"><div class="umi-card umi-stat-card p-3"><div class="h3 fw-bold mb-0">{{ stats.open_enquiries }}/{{ stats.total_enquiries }}</div><small class="text-muted">Open Enquiries</small></div></div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="umi-card p-3 h-100">
+      <h2 class="h6 fw-bold mb-3">Seller Verification</h2>
+      <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+          <thead><tr><th>Business</th><th>City</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody>
+            {% for seller in seller_profiles %}
+              <tr>
+                <td>{{ seller.business_name }}</td>
+                <td class="small">{{ seller.city|default:"—" }}</td>
+                <td>{% if seller.is_verified %}<span class="badge bg-success-subtle text-success">Verified</span>{% else %}<span class="badge bg-warning-subtle text-dark">Pending</span>{% endif %}</td>
+                <td>
+                  <form method="post" action="{% url 'admin_panel:toggle_seller_verify' seller.pk %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-sm btn-outline-dark">{% if seller.is_verified %}Revoke{% else %}Verify{% endif %}</button>
+                  </form>
+                </td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="4" class="text-center text-muted py-3">No sellers registered.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="umi-card p-3 h-100">
+      <h2 class="h6 fw-bold mb-3">Recent Listings</h2>
+      <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+          <thead><tr><th>Machine</th><th>Seller</th><th>Status</th></tr></thead>
+          <tbody>
+            {% for item in recent_listings %}
+              <tr>
+                <td><a href="{% url 'listings:detail' item.pk %}" class="text-decoration-none">{{ item.title|truncatechars:26 }}</a></td>
+                <td class="small">{{ item.seller.username }}</td>
+                <td><span class="badge bg-secondary-subtle text-dark">{{ item.get_status_display }}</span></td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="3" class="text-center text-muted py-3">No listings yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

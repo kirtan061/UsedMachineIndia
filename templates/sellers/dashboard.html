@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Seller Dashboard — UsedMachineIndia{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h1 class="h3 fw-bold mb-0">{{ seller_profile.business_name }}</h1>
+    <small class="text-muted">
+      {% if seller_profile.is_verified %}
+        <span class="text-success"><i class="bi bi-patch-check-fill"></i> Verified Seller</span>
+      {% else %}
+        Verification Pending
+      {% endif %}
+    </small>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{% url 'sellers:profile_edit' %}" class="btn btn-sm btn-outline-dark">Edit Business Profile</a>
+    <a href="{% url 'enquiries:seller_enquiries' %}" class="btn btn-sm btn-outline-dark">Enquiries ({{ open_enquiries_count }} open)</a>
+    <a href="{% url 'listings:create' %}" class="btn btn-sm btn-umi"><i class="bi bi-plus-circle"></i> Post Machine</a>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-4"><div class="umi-card umi-stat-card p-3"><div class="h3 fw-bold mb-0">{{ my_listings|length }}</div><small class="text-muted">Total Listings</small></div></div>
+  <div class="col-md-4"><div class="umi-card umi-stat-card p-3"><div class="h3 fw-bold mb-0">{{ open_enquiries_count }}</div><small class="text-muted">Open Enquiries</small></div></div>
+  <div class="col-md-4"><div class="umi-card umi-stat-card p-3"><div class="h3 fw-bold mb-0">{% if seller_profile.is_verified %}Yes{% else %}Pending{% endif %}</div><small class="text-muted">Verified Status</small></div></div>
+</div>
+
+<div class="umi-card p-3">
+  <h2 class="h6 fw-bold mb-3">My Machinery Listings</h2>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead><tr><th>Title</th><th>Category</th><th>Price</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody>
+        {% for item in my_listings %}
+          <tr>
+            <td><a href="{% url 'listings:detail' item.pk %}" class="fw-semibold text-decoration-none">{{ item.title }}</a></td>
+            <td>{{ item.category.name }}</td>
+            <td>₹{{ item.price|floatformat:0 }}</td>
+            <td><span class="badge bg-secondary-subtle text-dark">{{ item.get_status_display }}</span></td>
+            <td>
+              <a href="{% url 'listings:edit' item.pk %}" class="btn btn-sm btn-outline-primary">Edit</a>
+              <a href="{% url 'listings:delete' item.pk %}" class="btn btn-sm btn-outline-danger">Delete</a>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="5" class="text-center text-muted py-4">No listings yet. Post your first machine!</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

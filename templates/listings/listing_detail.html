@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}{{ listing.title }} — UsedMachineIndia{% endblock %}
+{% block content %}
+<nav aria-label="breadcrumb" class="mb-3">
+  <ol class="breadcrumb small">
+    <li class="breadcrumb-item"><a href="{% url 'core:home' %}">Home</a></li>
+    <li class="breadcrumb-item"><a href="{% url 'listings:list' %}">Machinery</a></li>
+    <li class="breadcrumb-item active">{{ listing.title }}</li>
+  </ol>
+</nav>
+
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="umi-card overflow-hidden mb-4">
+      {% if listing.main_image %}
+        <img src="{{ listing.main_image.url }}" class="w-100" style="max-height: 420px; object-fit: cover;" alt="{{ listing.title }}">
+      {% else %}
+        <div class="umi-thumb-placeholder" style="height: 280px;"><i class="bi bi-gear-fill fs-1"></i></div>
+      {% endif %}
+      <div class="p-4">
+        <div class="d-flex flex-wrap gap-2 mb-2">
+          <span class="badge bg-secondary-subtle text-dark">{{ listing.category.name }}</span>
+          <span class="badge bg-info-subtle text-dark">{{ listing.get_condition_display }}</span>
+          <span class="badge bg-success-subtle text-dark">{{ listing.get_status_display }}</span>
+        </div>
+        <h1 class="h3 fw-bold mb-2">{{ listing.title }}</h1>
+        <div class="h4 fw-bold text-dark mb-3">₹{{ listing.price|floatformat:2 }}</div>
+        <div class="row g-2 small text-muted mb-3">
+          <div class="col-sm-4"><strong>Brand:</strong> {{ listing.brand }}</div>
+          <div class="col-sm-4"><strong>Model:</strong> {{ listing.model_name|default:"—" }}</div>
+          <div class="col-sm-4"><strong>Year:</strong> {{ listing.year_of_manufacture }}</div>
+          <div class="col-sm-6"><strong>Location:</strong> {{ listing.location_city }}, {{ listing.location_state }}</div>
+          <div class="col-sm-6"><strong>Seller:</strong> {{ listing.seller.company_name|default:listing.seller.username }}</div>
+        </div>
+        <hr>
+        <h2 class="h6 fw-bold">Specifications</h2>
+        <p class="mb-3">{{ listing.specifications|linebreaksbr }}</p>
+        {% if listing.description %}
+          <h2 class="h6 fw-bold">Description</h2>
+          <p class="mb-0">{{ listing.description|linebreaksbr }}</p>
+        {% endif %}
+        {% if user.is_authenticated %}{% if user == listing.seller or user.is_admin_user %}
+          <hr>
+          <div class="d-flex gap-2">
+            <a href="{% url 'listings:edit' listing.pk %}" class="btn btn-sm btn-outline-primary">Edit Listing</a>
+            <a href="{% url 'listings:delete' listing.pk %}" class="btn btn-sm btn-outline-danger">Delete</a>
+          </div>
+        {% endif %}{% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="umi-card p-4">
+      <h2 class="h5 fw-bold mb-3">Send Buyer Enquiry</h2>
+      {% if user.is_authenticated %}
+        {% if user == listing.seller %}
+          <div class="alert alert-light border small mb-0">This is your own listing. Manage incoming enquiries from your <a href="{% url 'enquiries:seller_enquiries' %}">Received Enquiries</a> page.</div>
+        {% else %}
+          <form method="post" action="{% url 'enquiries:submit' listing.pk %}" novalidate>
+            {% csrf_token %}
+            {% for field in enquiry_form %}
+              <div class="mb-3">
+                <label class="form-label small fw-semibold" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% for error in field.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+              </div>
+            {% endfor %}
+            <button type="submit" class="btn btn-umi w-100">Submit Enquiry</button>
+          </form>
+        {% endif %}
+      {% else %}
+        <p class="small text-muted">Please login as a buyer to contact the seller and submit an enquiry.</p>
+        <a href="{% url 'accounts:login' %}?next={{ request.path }}" class="btn btn-umi w-100">Login to Enquire</a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

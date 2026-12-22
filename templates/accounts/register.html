@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Register — UsedMachineIndia{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="umi-card p-4">
+      <h1 class="h3 fw-bold mb-1">Create Account</h1>
+      <p class="text-muted mb-4">Register as a Buyer to enquire or as a Seller to list used industrial machinery.</p>
+      <form method="post" novalidate>
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+          <div class="alert alert-danger py-2">{% for error in form.non_field_errors %}{{ error }}{% endfor %}</div>
+        {% endif %}
+        <div class="row g-3">
+          {% for field in form %}
+            <div class="col-md-6">
+              <label class="form-label fw-semibold" for="{{ field.id_for_label }}">{{ field.label }}</label>
+              {{ field }}
+              {% for error in field.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+            </div>
+          {% endfor %}
+        </div>
+        <button type="submit" class="btn btn-umi mt-4">Create Account</button>
+      </form>
+      <p class="small text-muted mt-3 mb-0">
+        Already have an account? <a href="{% url 'accounts:login' %}">Sign in</a>
+      </p>
+    </div>
+  </div>
+</div>
+{% endblock %}

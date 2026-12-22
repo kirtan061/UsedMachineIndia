@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Contact — UsedMachineIndia{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-7">
+    <div class="umi-card p-4">
+      <h1 class="h3 fw-bold mb-1">Contact Us</h1>
+      <p class="text-muted mb-4">Have a question about listing or sourcing used industrial machinery? Send us a message.</p>
+      <form method="post" novalidate>
+        {% csrf_token %}
+        {% for field in form %}
+          <div class="mb-3">
+            <label class="form-label fw-semibold" for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% for error in field.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+          </div>
+        {% endfor %}
+        <button type="submit" class="btn btn-umi">Send Message</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

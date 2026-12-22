@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}My Profile — UsedMachineIndia{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="umi-card p-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+          <h1 class="h3 fw-bold mb-0">My Profile</h1>
+          <small class="text-muted">Role: <span class="badge bg-warning text-dark">{{ user.get_role_display }}</span></small>
+        </div>
+        {% if user.is_seller %}
+          <a href="{% url 'sellers:dashboard' %}" class="btn btn-sm btn-outline-dark">Seller Dashboard</a>
+        {% elif user.is_admin_user %}
+          <a href="{% url 'admin_panel:dashboard' %}" class="btn btn-sm btn-outline-dark">Admin Panel</a>
+        {% else %}
+          <a href="{% url 'enquiries:my_enquiries' %}" class="btn btn-sm btn-outline-dark">My Enquiries</a>
+        {% endif %}
+      </div>
+      <form method="post" novalidate>
+        {% csrf_token %}
+        <div class="row g-3">
+          {% for field in form %}
+            <div class="col-md-6">
+              <label class="form-label fw-semibold" for="{{ field.id_for_label }}">{{ field.label }}</label>
+              {{ field }}
+              {% for error in field.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+            </div>
+          {% endfor %}
+        </div>
+        <button type="submit" class="btn btn-umi mt-4">Save Changes</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

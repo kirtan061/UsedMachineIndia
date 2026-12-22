@@ -113,9 +113,9 @@
         <article class="umi-card umi-card-hover h-100 d-flex flex-column overflow-hidden">
           <a href="{% url 'listings:detail' item.pk %}" class="umi-thumb-wrap d-block">
             {% if item.main_image %}
-              <img src="{{ item.main_image.url }}" class="umi-thumb" alt="{{ item.title }}">
+              <img src="{{ item.main_image.url }}" class="umi-thumb" alt="{{ item.title }}" loading="lazy" decoding="async">
             {% else %}
-              <img src="{% static item.category.slug|category_image %}" class="umi-thumb" alt="{{ item.title }}">
+              <img src="{% static item.category.slug|category_image %}" class="umi-thumb" alt="{{ item.title }}" loading="lazy" decoding="async">
             {% endif %}
             <span class="umi-overlay-badge {{ item.condition|condition_badge }}">{{ item.get_condition_display }}</span>
             <span class="umi-overlay-cat">{{ item.category.name }}</span>

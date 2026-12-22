@@ -1,5 +1,5 @@
 from django.contrib import messages
-from django.db.models import Count
+from django.db.models import Count, Q
 from django.shortcuts import redirect, render
 
 from listings.models import Category, MachineryListing
@@ -11,12 +11,20 @@ from .forms import ContactMessageForm
 def home(request):
     featured_listings = (
         MachineryListing.objects.filter(status=MachineryListing.Status.ACTIVE)
-        .select_related("category", "seller")[:6]
+        .select_related("category")
+        .only(
+            "id", "title", "brand", "year_of_manufacture", "condition",
+            "price", "location_city", "main_image", "category__id", "category__name", "category__slug",
+        )[:6]
     )
-    categories = Category.objects.annotate(active_count=Count("listings"))[:8]
+    categories = list(
+        Category.objects.annotate(
+            active_count=Count("listings", filter=Q(listings__status=MachineryListing.Status.ACTIVE))
+        ).order_by("name")
+    )
     stats = {
-        "listings": MachineryListing.objects.filter(status=MachineryListing.Status.ACTIVE).count(),
-        "categories": Category.objects.count(),
+        "listings": sum(c.active_count for c in categories),
+        "categories": len(categories),
         "sellers": SellerProfile.objects.count(),
     }
     return render(
@@ -24,7 +32,7 @@ def home(request):
         "core/home.html",
         {
             "featured_listings": featured_listings,
-            "categories": categories,
+            "categories": categories[:8],
             "stats": stats,
         },
     )

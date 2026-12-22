@@ -1,11 +1,15 @@
 {% extends "base.html" %}
+{% load marketplace_tags %}
 {% block title %}My Enquiries — UsedMachineIndia{% endblock %}
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-3">
-  <h1 class="h3 fw-bold mb-0">My Sent Enquiries</h1>
-  <a href="{% url 'listings:list' %}" class="btn btn-sm btn-umi">Browse Machinery</a>
+<div class="umi-page-header d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <div class="umi-section-eyebrow">Buyer Panel</div>
+    <h1 class="h3 fw-bold mb-0">My Sent Enquiries</h1>
+  </div>
+  <a href="{% url 'listings:list' %}" class="btn btn-sm btn-umi px-3">Browse Machinery</a>
 </div>
-<div class="umi-card p-3">
+<div class="umi-card p-3 p-md-4">
   <div class="table-responsive">
     <table class="table table-hover align-middle mb-0">
       <thead>
@@ -22,7 +26,7 @@
           <tr>
             <td><a href="{% url 'listings:detail' enq.listing.pk %}" class="fw-semibold text-decoration-none">{{ enq.listing.title }}</a></td>
             <td>{{ enq.listing.seller.company_name|default:enq.listing.seller.username }}</td>
-            <td>{% if enq.offered_price %}₹{{ enq.offered_price|floatformat:0 }}{% else %}—{% endif %}</td>
+            <td class="fw-semibold">{% if enq.offered_price %}₹{{ enq.offered_price|inr }}{% else %}—{% endif %}</td>
             <td><span class="badge bg-info-subtle text-dark">{{ enq.get_status_display }}</span></td>
             <td class="small text-muted">{{ enq.created_at|date:"d M Y" }}</td>
           </tr>

@@ -1,39 +1,66 @@
 {% extends "base.html" %}
+{% load static marketplace_tags %}
 {% block title %}UsedMachineIndia — Buy & Sell Used Industrial Machinery{% endblock %}
 {% block content %}
-<section class="umi-hero mb-5">
-  <div class="row align-items-center g-4">
-    <div class="col-lg-8">
-      <span class="badge bg-warning text-dark mb-3">B2B Industrial Marketplace</span>
-      <h1 class="display-5 fw-bold mb-3">Buy &amp; Sell Quality Used Industrial Machinery Across India</h1>
-      <p class="lead text-light opacity-75 mb-4">Connect directly with verified machinery sellers, inspect specifications, and submit buyer enquiries through one unified platform.</p>
-      <div class="d-flex flex-wrap gap-2">
-        <a href="{% url 'listings:list' %}" class="btn btn-umi btn-lg"><i class="bi bi-search"></i> Browse Machinery</a>
-        {% if not user.is_authenticated %}
-          <a href="{% url 'accounts:register' %}" class="btn btn-outline-light btn-lg">Join as Buyer / Seller</a>
-        {% elif user.is_seller %}
-          <a href="{% url 'listings:create' %}" class="btn btn-outline-light btn-lg">Post a Machine</a>
-        {% endif %}
+<section class="umi-hero mb-5" style="background-image: url('{% static 'images/hero_factory.svg' %}');">
+  <div class="umi-hero-content">
+    <div class="row align-items-center g-4">
+      <div class="col-lg-8">
+        <span class="umi-pill mb-3"><i class="bi bi-patch-check-fill"></i> India's B2B Industrial Machinery Marketplace</span>
+        <h1 class="display-5 fw-bold mb-3 lh-sm">Buy &amp; Sell Verified Used Industrial Machinery Across India</h1>
+        <p class="lead text-light opacity-75 mb-4" style="max-width: 620px;">Direct factory-to-factory trading for CNC lathes, hydraulic presses, packaging lines, and injection molding machines — zero middlemen.</p>
+
+        <form method="get" action="{% url 'listings:list' %}" class="umi-hero-search mb-4">
+          <div class="row g-1 align-items-center">
+            <div class="col-md-5">
+              <div class="input-group">
+                <span class="input-group-text bg-transparent border-0 text-muted"><i class="bi bi-search"></i></span>
+                <input type="text" name="q" class="form-control" placeholder="Search CNC lathe, press, brand...">
+              </div>
+            </div>
+            <div class="col-md-4 border-start border-light-subtle">
+              <select name="category" class="form-select">
+                <option value="">All Categories</option>
+                {% for cat in categories %}
+                  <option value="{{ cat.slug }}">{{ cat.name }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-3 d-grid">
+              <button type="submit" class="btn btn-umi py-2"><i class="bi bi-arrow-right-circle me-1"></i>Find Machines</button>
+            </div>
+          </div>
+        </form>
+
+        <div class="d-flex flex-wrap gap-3 gap-md-4">
+          <span class="umi-trust-item"><i class="bi bi-shield-check"></i> Verified Sellers</span>
+          <span class="umi-trust-item"><i class="bi bi-chat-left-dots"></i> Direct Enquiries</span>
+          <span class="umi-trust-item"><i class="bi bi-geo-alt"></i> Pan-India Network</span>
+        </div>
       </div>
-    </div>
-    <div class="col-lg-4">
-      <div class="row g-3 text-dark">
-        <div class="col-6 col-lg-12">
-          <div class="bg-white rounded-3 p-3">
-            <div class="h3 fw-bold mb-0">{{ stats.listings }}</div>
-            <small class="text-muted">Active Listings</small>
+
+      <div class="col-lg-4">
+        <div class="row g-3">
+          <div class="col-6 col-lg-12">
+            <div class="umi-glass-stat d-flex justify-content-between align-items-center">
+              <div>
+                <div class="display-6 fw-bold mb-0 lh-1">{{ stats.listings }}</div>
+                <small class="text-light opacity-75">Active Listings</small>
+              </div>
+              <i class="bi bi-cpu fs-2 text-warning opacity-75"></i>
+            </div>
           </div>
-        </div>
-        <div class="col-6 col-lg-6">
-          <div class="bg-white rounded-3 p-3">
-            <div class="h4 fw-bold mb-0">{{ stats.categories }}</div>
-            <small class="text-muted">Categories</small>
+          <div class="col-6">
+            <div class="umi-glass-stat">
+              <div class="h2 fw-bold mb-0 lh-1">{{ stats.categories }}</div>
+              <small class="text-light opacity-75">Categories</small>
+            </div>
           </div>
-        </div>
-        <div class="col-6 col-lg-6">
-          <div class="bg-white rounded-3 p-3">
-            <div class="h4 fw-bold mb-0">{{ stats.sellers }}</div>
-            <small class="text-muted">Sellers</small>
+          <div class="col-6">
+            <div class="umi-glass-stat">
+              <div class="h2 fw-bold mb-0 lh-1">{{ stats.sellers }}</div>
+              <small class="text-light opacity-75">Verified Sellers</small>
+            </div>
           </div>
         </div>
       </div>
@@ -42,17 +69,27 @@
 </section>
 
 <section class="mb-5">
-  <div class="d-flex justify-content-between align-items-center mb-3">
-    <h2 class="h4 fw-bold mb-0">Browse by Category</h2>
-    <a href="{% url 'listings:list' %}" class="btn btn-sm btn-outline-dark">View All</a>
+  <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+    <div>
+      <div class="umi-section-eyebrow">Equipment Directory</div>
+      <h2 class="h3 fw-bold mb-0">Browse by Category</h2>
+    </div>
+    <a href="{% url 'listings:list' %}" class="btn btn-sm btn-outline-dark px-3">View All Machinery <i class="bi bi-arrow-right ms-1"></i></a>
   </div>
   <div class="row g-3">
     {% for cat in categories %}
       <div class="col-6 col-md-4 col-lg-3">
         <a href="{% url 'listings:list' %}?category={{ cat.slug }}" class="text-decoration-none text-dark">
-          <div class="umi-card p-3 h-100">
-            <div class="fw-semibold">{{ cat.name }}</div>
-            <small class="text-muted">{{ cat.active_count }} listing{{ cat.active_count|pluralize }}</small>
+          <div class="umi-cat-card">
+            <div class="umi-cat-icon"><i class="bi {{ cat.slug|category_icon }}"></i></div>
+            <div class="min-w-0">
+              <div class="fw-semibold small text-truncate">{{ cat.name }}</div>
+              {% if cat.active_count %}
+                <span class="badge bg-warning-subtle text-dark fw-semibold mt-1">{{ cat.active_count }} available</span>
+              {% else %}
+                <small class="text-muted">Explore category</small>
+              {% endif %}
+            </div>
           </div>
         </a>
       </div>
@@ -62,38 +99,100 @@
   </div>
 </section>
 
-<section>
-  <div class="d-flex justify-content-between align-items-center mb-3">
-    <h2 class="h4 fw-bold mb-0">Latest Machinery Listings</h2>
-    <a href="{% url 'listings:list' %}" class="btn btn-sm btn-umi">Explore Marketplace</a>
+<section class="mb-5">
+  <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+    <div>
+      <div class="umi-section-eyebrow">Fresh Inventory</div>
+      <h2 class="h3 fw-bold mb-0">Latest Machinery Listings</h2>
+    </div>
+    <a href="{% url 'listings:list' %}" class="btn btn-sm btn-umi px-3">Explore Marketplace <i class="bi bi-arrow-right ms-1"></i></a>
   </div>
   <div class="row g-4">
     {% for item in featured_listings %}
       <div class="col-md-6 col-lg-4">
-        <div class="umi-card h-100 d-flex flex-column">
-          {% if item.main_image %}
-            <img src="{{ item.main_image.url }}" class="umi-thumb w-100" alt="{{ item.title }}">
-          {% else %}
-            <div class="umi-thumb-placeholder"><i class="bi bi-gear-fill"></i></div>
-          {% endif %}
+        <article class="umi-card umi-card-hover h-100 d-flex flex-column overflow-hidden">
+          <a href="{% url 'listings:detail' item.pk %}" class="umi-thumb-wrap d-block">
+            {% if item.main_image %}
+              <img src="{{ item.main_image.url }}" class="umi-thumb" alt="{{ item.title }}">
+            {% else %}
+              <img src="{% static item.category.slug|category_image %}" class="umi-thumb" alt="{{ item.title }}">
+            {% endif %}
+            <span class="umi-overlay-badge {{ item.condition|condition_badge }}">{{ item.get_condition_display }}</span>
+            <span class="umi-overlay-cat">{{ item.category.name }}</span>
+          </a>
           <div class="p-3 d-flex flex-column flex-grow-1">
-            <span class="badge bg-secondary-subtle text-dark align-self-start mb-2">{{ item.category.name }}</span>
-            <h3 class="h6 fw-bold mb-1">{{ item.title }}</h3>
-            <div class="text-muted small mb-2">{{ item.brand }} &middot; {{ item.year_of_manufacture }} &middot; {{ item.location_city }}</div>
-            <div class="mt-auto d-flex justify-content-between align-items-center pt-2 border-top">
-              <span class="fw-bold text-dark">₹{{ item.price|floatformat:0 }}</span>
-              <a href="{% url 'listings:detail' item.pk %}" class="btn btn-sm btn-outline-dark">Details</a>
+            <h3 class="h6 fw-bold mb-2">
+              <a href="{% url 'listings:detail' item.pk %}" class="text-decoration-none text-dark">{{ item.title }}</a>
+            </h3>
+            <div class="d-flex flex-wrap gap-1 mb-3">
+              <span class="umi-meta-chip"><i class="bi bi-building"></i> {{ item.brand }}</span>
+              <span class="umi-meta-chip"><i class="bi bi-calendar3"></i> {{ item.year_of_manufacture }}</span>
+              <span class="umi-meta-chip"><i class="bi bi-geo-alt"></i> {{ item.location_city }}</span>
+            </div>
+            <div class="mt-auto d-flex justify-content-between align-items-center pt-3 border-top">
+              <div>
+                <div class="text-muted" style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.04em;">Asking Price</div>
+                <div class="umi-price">₹{{ item.price|inr }}</div>
+              </div>
+              <a href="{% url 'listings:detail' item.pk %}" class="btn btn-sm btn-umi-dark px-3">View Details</a>
             </div>
           </div>
-        </div>
+        </article>
       </div>
     {% empty %}
       <div class="col-12">
-        <div class="umi-card p-4 text-center text-muted">
+        <div class="umi-card p-5 text-center text-muted">
           No machinery listings posted yet. Sellers can register and post the first listing!
         </div>
       </div>
     {% endfor %}
+  </div>
+</section>
+
+<section class="mb-5">
+  <div class="text-center mb-4">
+    <div class="umi-section-eyebrow">Simple Process</div>
+    <h2 class="h3 fw-bold mb-0">How UsedMachineIndia Works</h2>
+  </div>
+  <div class="row g-4">
+    <div class="col-md-4">
+      <div class="umi-card p-4 h-100">
+        <div class="umi-step-num">01</div>
+        <h3 class="h6 fw-bold mb-2">Browse &amp; Filter Machinery</h3>
+        <p class="small text-muted mb-0">Search across CNC, hydraulic, packaging, and molding categories by brand, condition, and city.</p>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="umi-card p-4 h-100">
+        <div class="umi-step-num">02</div>
+        <h3 class="h6 fw-bold mb-2">Send Direct Buyer Enquiry</h3>
+        <p class="small text-muted mb-0">Review full specifications, submit your target price, and connect directly with the verified seller.</p>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="umi-card p-4 h-100">
+        <div class="umi-step-num">03</div>
+        <h3 class="h6 fw-bold mb-2">Inspect &amp; Close the Deal</h3>
+        <p class="small text-muted mb-0">Schedule an on-site factory inspection and finalize terms directly with zero brokerage hassle.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="umi-cta">
+  <div class="row align-items-center g-3">
+    <div class="col-lg-8">
+      <span class="umi-pill mb-2"><i class="bi bi-lightning-charge-fill"></i> For Machinery Sellers</span>
+      <h2 class="h3 fw-bold mb-2">Have Idle Industrial Machinery at Your Plant?</h2>
+      <p class="text-light opacity-75 mb-0">Create a verified seller profile, list your machines with technical specifications, and receive direct buyer enquiries across India.</p>
+    </div>
+    <div class="col-lg-4 text-lg-end">
+      {% if user.is_authenticated and user.is_seller %}
+        <a href="{% url 'listings:create' %}" class="btn btn-umi btn-lg px-4"><i class="bi bi-plus-circle me-1"></i>Post a Machine</a>
+      {% else %}
+        <a href="{% url 'accounts:register' %}" class="btn btn-umi btn-lg px-4"><i class="bi bi-shop me-1"></i>Start Selling Today</a>
+      {% endif %}
+    </div>
   </div>
 </section>
 {% endblock %}

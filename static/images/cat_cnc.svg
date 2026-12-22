@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="640" y2="360" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#0f172a"/>
+      <stop offset="1" stop-color="#1e3a5f"/>
+    </linearGradient>
+    <linearGradient id="metal" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e2e8f0"/>
+      <stop offset="1" stop-color="#94a3b8"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="360" fill="url(#bg)"/>
+  <circle cx="520" cy="70" r="140" fill="#f59e0b" fill-opacity="0.12"/>
+  <path d="M0 296 H640" stroke="#f59e0b" stroke-opacity="0.35" stroke-width="2"/>
+  <!-- CNC Turning Center Body -->
+  <rect x="115" y="102" width="380" height="194" rx="12" fill="url(#metal)"/>
+  <rect x="115" y="102" width="380" height="30" rx="10" fill="#334155"/>
+  <rect x="135" y="112" width="76" height="10" rx="5" fill="#f59e0b"/>
+  <!-- Sliding enclosure window -->
+  <rect x="150" y="150" width="210" height="106" rx="8" fill="#0f172a" stroke="#475569" stroke-width="4"/>
+  <!-- Chuck & Spindle inside window -->
+  <rect x="168" y="182" width="44" height="44" rx="4" fill="#64748b"/>
+  <rect x="212" y="196" width="66" height="16" rx="2" fill="#cbd5e1"/>
+  <rect x="278" y="176" width="54" height="56" rx="4" fill="#f59e0b" fill-opacity="0.85"/>
+  <path d="M278 204 H332" stroke="#0f172a" stroke-width="3"/>
+  <circle cx="190" cy="204" r="10" fill="#0f172a"/>
+  <!-- Control panel -->
+  <rect x="386" y="148" width="90" height="122" rx="8" fill="#1e293b" stroke="#475569" stroke-width="2"/>
+  <rect x="398" y="160" width="66" height="44" rx="4" fill="#38bdf8" fill-opacity="0.85"/>
+  <rect x="404" y="168" width="38" height="4" rx="2" fill="#0f172a"/>
+  <rect x="404" y="177" width="52" height="4" rx="2" fill="#0f172a"/>
+  <rect x="404" y="186" width="28" height="4" rx="2" fill="#0f172a"/>
+  <g fill="#94a3b8">
+    <circle cx="406" cy="222" r="4"/><circle cx="422" cy="222" r="4"/><circle cx="438" cy="222" r="4"/><circle cx="454" cy="222" r="4"/>
+    <circle cx="406" cy="238" r="4"/><circle cx="422" cy="238" r="4"/><circle cx="438" cy="238" r="4"/><circle cx="454" cy="238" r="4"/>
+  </g>
+  <circle cx="454" cy="256" r="6" fill="#ef4444"/>
+  <circle cx="434" cy="256" r="6" fill="#22c55e"/>
+  <!-- Base feet -->
+  <rect x="135" y="296" width="60" height="14" rx="3" fill="#475569"/>
+  <rect x="415" y="296" width="60" height="14" rx="3" fill="#475569"/>
+</svg>

@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="640" y2="360" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#0f172a"/>
+      <stop offset="1" stop-color="#1e293b"/>
+    </linearGradient>
+    <linearGradient id="steel" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#f1f5f9"/>
+      <stop offset="0.5" stop-color="#cbd5e1"/>
+      <stop offset="1" stop-color="#94a3b8"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="360" fill="url(#bg)"/>
+  <circle cx="510" cy="240" r="140" fill="#10b981" fill-opacity="0.1"/>
+  <path d="M0 296 H640" stroke="#f59e0b" stroke-opacity="0.35" stroke-width="2"/>
+  <!-- Stainless Hopper -->
+  <path d="M210 42 H370 L328 112 H252 Z" fill="url(#steel)" stroke="#475569" stroke-width="2"/>
+  <!-- Main Cabinet -->
+  <rect x="200" y="112" width="180" height="184" rx="10" fill="url(#steel)"/>
+  <!-- Film Roll -->
+  <circle cx="430" cy="142" r="34" fill="#f59e0b"/>
+  <circle cx="430" cy="142" r="14" fill="#0f172a"/>
+  <path d="M396 142 H334 V188" stroke="#fcd34d" stroke-width="4"/>
+  <!-- Sealing jaws & pouch -->
+  <rect x="242" y="156" width="96" height="80" rx="6" fill="#1e293b"/>
+  <rect x="274" y="172" width="32" height="44" rx="3" fill="#fbbf24"/>
+  <rect x="254" y="188" width="72" height="8" fill="#64748b"/>
+  <!-- HMI Screen -->
+  <rect x="122" y="142" width="66" height="52" rx="6" fill="#1e293b" stroke="#64748b" stroke-width="2"/>
+  <rect x="130" y="150" width="50" height="30" rx="3" fill="#34d399" fill-opacity="0.85"/>
+  <!-- Conveyor Belt -->
+  <rect x="380" y="254" width="145" height="18" rx="9" fill="#334155"/>
+  <rect x="405" y="232" width="26" height="22" rx="2" fill="#f59e0b"/>
+  <rect x="448" y="232" width="26" height="22" rx="2" fill="#fbbf24"/>
+  <rect x="490" y="232" width="26" height="22" rx="2" fill="#f59e0b"/>
+  <rect x="392" y="272" width="10" height="24" fill="#475569"/>
+  <rect x="502" y="272" width="10" height="24" fill="#475569"/>
+</svg>

@@ -1,30 +1,36 @@
 {% extends "base.html" %}
 {% block title %}Sellers Directory — UsedMachineIndia{% endblock %}
 {% block content %}
-<h1 class="h3 fw-bold mb-1">Registered Machinery Sellers</h1>
-<p class="text-muted mb-4">Connect with industrial dealers and manufacturers across India.</p>
+<div class="umi-page-header mb-4">
+  <div class="umi-section-eyebrow">Supplier Network</div>
+  <h1 class="h3 fw-bold mb-0">Registered Machinery Sellers</h1>
+  <small class="text-muted">Connect with verified industrial dealers and manufacturers across India.</small>
+</div>
 <div class="row g-4">
   {% for seller in sellers %}
     <div class="col-md-6 col-lg-4">
-      <div class="umi-card p-3 h-100 d-flex flex-column">
+      <div class="umi-card umi-card-hover p-4 h-100 d-flex flex-column">
         <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
-          <h2 class="h6 fw-bold mb-0">{{ seller.business_name }}</h2>
+          <div class="d-flex align-items-center gap-2">
+            <div class="umi-cat-icon" style="width:42px;height:42px;font-size:1.1rem;"><i class="bi bi-shop"></i></div>
+            <h2 class="h6 fw-bold mb-0">{{ seller.business_name }}</h2>
+          </div>
           {% if seller.is_verified %}
             <span class="badge bg-success-subtle text-success"><i class="bi bi-patch-check-fill"></i> Verified</span>
           {% else %}
             <span class="badge bg-light text-muted border">Pending</span>
           {% endif %}
         </div>
-        <div class="small text-muted mb-2">{{ seller.city|default:"India" }}{% if seller.state %}, {{ seller.state }}{% endif %}</div>
-        <p class="small text-muted mb-3">{{ seller.description|default:"Industrial machinery seller on UsedMachineIndia."|truncatewords:20 }}</p>
-        <div class="mt-auto d-flex justify-content-between align-items-center pt-2 border-top">
-          <small class="text-muted">{{ seller.listing_count }} listing{{ seller.listing_count|pluralize }}</small>
-          <a href="{% url 'sellers:detail' seller.pk %}" class="btn btn-sm btn-outline-dark">View Profile</a>
+        <div class="small text-muted mb-2"><i class="bi bi-geo-alt me-1"></i>{{ seller.city|default:"India" }}{% if seller.state %}, {{ seller.state }}{% endif %}</div>
+        <p class="small text-secondary mb-3">{{ seller.description|default:"Industrial machinery seller on UsedMachineIndia."|truncatewords:22 }}</p>
+        <div class="mt-auto d-flex justify-content-between align-items-center pt-3 border-top">
+          <span class="umi-meta-chip"><i class="bi bi-box-seam"></i> {{ seller.listing_count }} listing{{ seller.listing_count|pluralize }}</span>
+          <a href="{% url 'sellers:detail' seller.pk %}" class="btn btn-sm btn-umi-dark px-3">View Profile</a>
         </div>
       </div>
     </div>
   {% empty %}
-    <div class="col-12"><div class="umi-card p-4 text-center text-muted">No seller profiles yet.</div></div>
+    <div class="col-12"><div class="umi-card p-5 text-center text-muted">No seller profiles yet.</div></div>
   {% endfor %}
 </div>
 {% endblock %}

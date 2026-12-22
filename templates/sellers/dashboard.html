@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load marketplace_tags %}
 {% block title %}Seller Dashboard — UsedMachineIndia{% endblock %}
 {% block content %}
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
@@ -35,7 +36,7 @@
           <tr>
             <td><a href="{% url 'listings:detail' item.pk %}" class="fw-semibold text-decoration-none">{{ item.title }}</a></td>
             <td>{{ item.category.name }}</td>
-            <td>₹{{ item.price|floatformat:0 }}</td>
+            <td>₹{{ item.price|inr }}</td>
             <td><span class="badge bg-secondary-subtle text-dark">{{ item.get_status_display }}</span></td>
             <td>
               <a href="{% url 'listings:edit' item.pk %}" class="btn btn-sm btn-outline-primary">Edit</a>

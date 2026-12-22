@@ -253,7 +253,16 @@ class MarketplaceWeek1Tests(TestCase):
         resp = self.client.get(reverse("listings:list"), {"q": "LMW", "city": "Ahmedabad"})
         self.assertEqual(resp.status_code, 200)
         self.assertContains(resp, "CNC Lathe LMW LL20T")
+        self.assertContains(resp, "₹8,50,000")
 
         empty = self.client.get(reverse("listings:list"), {"q": "NonExistentMachine"})
         self.assertEqual(empty.status_code, 200)
         self.assertNotContains(empty, "CNC Lathe LMW LL20T")
+
+    def test_inr_currency_filter(self):
+        from listings.templatetags.marketplace_tags import inr
+
+        self.assertEqual(inr(850000), "8,50,000")
+        self.assertEqual(inr(12500000), "1,25,00,000")
+        self.assertEqual(inr(950), "950")
+        self.assertEqual(inr(None), "0")

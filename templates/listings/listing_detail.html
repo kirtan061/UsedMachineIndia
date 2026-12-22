@@ -1,49 +1,74 @@
 {% extends "base.html" %}
+{% load static marketplace_tags %}
 {% block title %}{{ listing.title }} — UsedMachineIndia{% endblock %}
 {% block content %}
 <nav aria-label="breadcrumb" class="mb-3">
   <ol class="breadcrumb small">
-    <li class="breadcrumb-item"><a href="{% url 'core:home' %}">Home</a></li>
-    <li class="breadcrumb-item"><a href="{% url 'listings:list' %}">Machinery</a></li>
+    <li class="breadcrumb-item"><a href="{% url 'core:home' %}" class="text-decoration-none">Home</a></li>
+    <li class="breadcrumb-item"><a href="{% url 'listings:list' %}" class="text-decoration-none">Machinery</a></li>
     <li class="breadcrumb-item active">{{ listing.title }}</li>
   </ol>
 </nav>
 
 <div class="row g-4">
   <div class="col-lg-8">
-    <div class="umi-card overflow-hidden mb-4">
-      {% if listing.main_image %}
-        <img src="{{ listing.main_image.url }}" class="w-100" style="max-height: 420px; object-fit: cover;" alt="{{ listing.title }}">
-      {% else %}
-        <div class="umi-thumb-placeholder" style="height: 280px;"><i class="bi bi-gear-fill fs-1"></i></div>
-      {% endif %}
-      <div class="p-4">
+    <div class="umi-card overflow-hidden">
+      <div class="position-relative" style="background: #0f172a;">
+        {% if listing.main_image %}
+          <img src="{{ listing.main_image.url }}" class="w-100" style="max-height: 430px; object-fit: cover;" alt="{{ listing.title }}">
+        {% else %}
+          <img src="{% static listing.category.slug|category_image %}" class="w-100" style="max-height: 390px; object-fit: cover;" alt="{{ listing.title }}">
+        {% endif %}
+        <span class="umi-overlay-badge {{ listing.condition|condition_badge }}">{{ listing.get_condition_display }}</span>
+      </div>
+      <div class="p-4 p-md-5">
         <div class="d-flex flex-wrap gap-2 mb-2">
           <span class="badge bg-secondary-subtle text-dark">{{ listing.category.name }}</span>
-          <span class="badge bg-info-subtle text-dark">{{ listing.get_condition_display }}</span>
-          <span class="badge bg-success-subtle text-dark">{{ listing.get_status_display }}</span>
+          <span class="badge bg-success-subtle text-success">{{ listing.get_status_display }}</span>
         </div>
-        <h1 class="h3 fw-bold mb-2">{{ listing.title }}</h1>
-        <div class="h4 fw-bold text-dark mb-3">₹{{ listing.price|floatformat:2 }}</div>
-        <div class="row g-2 small text-muted mb-3">
-          <div class="col-sm-4"><strong>Brand:</strong> {{ listing.brand }}</div>
-          <div class="col-sm-4"><strong>Model:</strong> {{ listing.model_name|default:"—" }}</div>
-          <div class="col-sm-4"><strong>Year:</strong> {{ listing.year_of_manufacture }}</div>
-          <div class="col-sm-6"><strong>Location:</strong> {{ listing.location_city }}, {{ listing.location_state }}</div>
-          <div class="col-sm-6"><strong>Seller:</strong> {{ listing.seller.company_name|default:listing.seller.username }}</div>
+        <h1 class="h2 fw-bold mb-2">{{ listing.title }}</h1>
+        <div class="display-6 fw-bold text-dark mb-4">₹{{ listing.price|inr }}</div>
+
+        <div class="row g-3 mb-4">
+          <div class="col-6 col-md-3">
+            <div class="p-3 rounded-3 bg-light border h-100">
+              <div class="text-muted small">Brand</div>
+              <div class="fw-bold">{{ listing.brand }}</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="p-3 rounded-3 bg-light border h-100">
+              <div class="text-muted small">Model</div>
+              <div class="fw-bold">{{ listing.model_name|default:"—" }}</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="p-3 rounded-3 bg-light border h-100">
+              <div class="text-muted small">Year</div>
+              <div class="fw-bold">{{ listing.year_of_manufacture }}</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="p-3 rounded-3 bg-light border h-100">
+              <div class="text-muted small">Location</div>
+              <div class="fw-bold">{{ listing.location_city }}</div>
+            </div>
+          </div>
         </div>
-        <hr>
-        <h2 class="h6 fw-bold">Specifications</h2>
-        <p class="mb-3">{{ listing.specifications|linebreaksbr }}</p>
+
+        <h2 class="h5 fw-bold mb-2"><i class="bi bi-sliders text-warning me-1"></i> Technical Specifications</h2>
+        <p class="text-secondary mb-4">{{ listing.specifications|linebreaksbr }}</p>
+
         {% if listing.description %}
-          <h2 class="h6 fw-bold">Description</h2>
-          <p class="mb-0">{{ listing.description|linebreaksbr }}</p>
+          <h2 class="h5 fw-bold mb-2"><i class="bi bi-file-text text-warning me-1"></i> Description</h2>
+          <p class="text-secondary mb-0">{{ listing.description|linebreaksbr }}</p>
         {% endif %}
+
         {% if user.is_authenticated %}{% if user == listing.seller or user.is_admin_user %}
-          <hr>
+          <hr class="my-4">
           <div class="d-flex gap-2">
-            <a href="{% url 'listings:edit' listing.pk %}" class="btn btn-sm btn-outline-primary">Edit Listing</a>
-            <a href="{% url 'listings:delete' listing.pk %}" class="btn btn-sm btn-outline-danger">Delete</a>
+            <a href="{% url 'listings:edit' listing.pk %}" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil me-1"></i>Edit Listing</a>
+            <a href="{% url 'listings:delete' listing.pk %}" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash me-1"></i>Delete</a>
           </div>
         {% endif %}{% endif %}
       </div>
@@ -51,8 +76,15 @@
   </div>
 
   <div class="col-lg-4">
-    <div class="umi-card p-4">
-      <h2 class="h5 fw-bold mb-3">Send Buyer Enquiry</h2>
+    <div class="umi-card p-4 mb-3">
+      <div class="small text-muted mb-1">Sold By</div>
+      <div class="fw-bold h6 mb-1">{{ listing.seller.company_name|default:listing.seller.username }}</div>
+      <div class="small text-muted"><i class="bi bi-geo-alt me-1"></i>{{ listing.location_city }}, {{ listing.location_state }}</div>
+    </div>
+
+    <div class="umi-card p-4 sticky-lg-top" style="top: 90px;">
+      <h2 class="h5 fw-bold mb-1">Send Buyer Enquiry</h2>
+      <p class="small text-muted mb-3">Request inspection details, best quote, or shipping options.</p>
       {% if user.is_authenticated %}
         {% if user == listing.seller %}
           <div class="alert alert-light border small mb-0">This is your own listing. Manage incoming enquiries from your <a href="{% url 'enquiries:seller_enquiries' %}">Received Enquiries</a> page.</div>
@@ -66,12 +98,15 @@
                 {% for error in field.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
               </div>
             {% endfor %}
-            <button type="submit" class="btn btn-umi w-100">Submit Enquiry</button>
+            <button type="submit" class="btn btn-umi w-100 py-2"><i class="bi bi-send me-1"></i>Submit Enquiry</button>
           </form>
         {% endif %}
       {% else %}
-        <p class="small text-muted">Please login as a buyer to contact the seller and submit an enquiry.</p>
-        <a href="{% url 'accounts:login' %}?next={{ request.path }}" class="btn btn-umi w-100">Login to Enquire</a>
+        <div class="p-3 rounded-3 bg-light border small text-muted mb-3">
+          <i class="bi bi-lock me-1"></i>Sign in as a Buyer to contact the seller and submit an offer.
+        </div>
+        <a href="{% url 'accounts:login' %}?next={{ request.path }}" class="btn btn-umi w-100 py-2">Login to Enquire</a>
+        <a href="{% url 'accounts:register' %}" class="btn btn-outline-dark w-100 btn-sm mt-2">Create Free Buyer Account</a>
       {% endif %}
     </div>
   </div>

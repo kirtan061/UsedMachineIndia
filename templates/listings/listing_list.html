@@ -1,18 +1,20 @@
 {% extends "base.html" %}
+{% load static marketplace_tags %}
 {% block title %}Machinery Listings — UsedMachineIndia{% endblock %}
 {% block content %}
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+<div class="umi-page-header d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
   <div>
-    <h1 class="h3 fw-bold mb-0">Industrial Machinery Listings</h1>
-    <small class="text-muted">Search and filter verified used machines across India.</small>
+    <div class="umi-section-eyebrow">Industrial Inventory</div>
+    <h1 class="h3 fw-bold mb-0">Machinery Listings</h1>
+    <small class="text-muted">Showing {{ listings|length }} active machine{{ listings|length|pluralize }} across India.</small>
   </div>
   {% if user.is_authenticated and user.is_seller %}
-    <a href="{% url 'listings:create' %}" class="btn btn-umi"><i class="bi bi-plus-circle"></i> Post Machine</a>
+    <a href="{% url 'listings:create' %}" class="btn btn-umi px-3"><i class="bi bi-plus-circle me-1"></i>Post Machine</a>
   {% endif %}
 </div>
 
-<form method="get" class="umi-card p-3 mb-4">
-  <div class="row g-2 align-items-end">
+<form method="get" class="umi-card p-3 p-md-4 mb-4">
+  <div class="row g-2 g-md-3 align-items-end">
     <div class="col-md-4">
       <label class="form-label small fw-semibold mb-1">Keyword</label>
       <input type="text" name="q" value="{{ filters.q }}" class="form-control" placeholder="Title, brand, model...">
@@ -40,7 +42,7 @@
       <input type="text" name="city" value="{{ filters.city }}" class="form-control" placeholder="Ahmedabad">
     </div>
     <div class="col-md-1 d-grid">
-      <button type="submit" class="btn btn-umi">Go</button>
+      <button type="submit" class="btn btn-umi"><i class="bi bi-search"></i></button>
     </div>
   </div>
 </form>
@@ -48,31 +50,41 @@
 <div class="row g-4">
   {% for item in listings %}
     <div class="col-md-6 col-lg-4">
-      <div class="umi-card h-100 d-flex flex-column">
-        {% if item.main_image %}
-          <img src="{{ item.main_image.url }}" class="umi-thumb w-100" alt="{{ item.title }}">
-        {% else %}
-          <div class="umi-thumb-placeholder"><i class="bi bi-gear-fill"></i></div>
-        {% endif %}
+      <article class="umi-card umi-card-hover h-100 d-flex flex-column overflow-hidden">
+        <a href="{% url 'listings:detail' item.pk %}" class="umi-thumb-wrap d-block">
+          {% if item.main_image %}
+            <img src="{{ item.main_image.url }}" class="umi-thumb" alt="{{ item.title }}">
+          {% else %}
+            <img src="{% static item.category.slug|category_image %}" class="umi-thumb" alt="{{ item.title }}">
+          {% endif %}
+          <span class="umi-overlay-badge {{ item.condition|condition_badge }}">{{ item.get_condition_display }}</span>
+          <span class="umi-overlay-cat">{{ item.category.name }}</span>
+        </a>
         <div class="p-3 d-flex flex-column flex-grow-1">
-          <div class="d-flex justify-content-between align-items-center mb-2">
-            <span class="badge bg-secondary-subtle text-dark">{{ item.category.name }}</span>
-            <span class="badge bg-light text-dark border">{{ item.get_condition_display }}</span>
+          <h2 class="h6 fw-bold mb-2">
+            <a href="{% url 'listings:detail' item.pk %}" class="text-decoration-none text-dark">{{ item.title }}</a>
+          </h2>
+          <div class="d-flex flex-wrap gap-1 mb-3">
+            <span class="umi-meta-chip"><i class="bi bi-building"></i> {{ item.brand }}</span>
+            <span class="umi-meta-chip"><i class="bi bi-calendar3"></i> {{ item.year_of_manufacture }}</span>
+            <span class="umi-meta-chip"><i class="bi bi-geo-alt"></i> {{ item.location_city }}</span>
           </div>
-          <h2 class="h6 fw-bold mb-1">{{ item.title }}</h2>
-          <div class="text-muted small mb-2">{{ item.brand }} &middot; {{ item.year_of_manufacture }} &middot; {{ item.location_city }}, {{ item.location_state }}</div>
-          <div class="mt-auto d-flex justify-content-between align-items-center pt-2 border-top">
-            <span class="fw-bold">₹{{ item.price|floatformat:0 }}</span>
-            <a href="{% url 'listings:detail' item.pk %}" class="btn btn-sm btn-outline-dark">View Details</a>
+          <div class="mt-auto d-flex justify-content-between align-items-center pt-3 border-top">
+            <div>
+              <div class="text-muted" style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.04em;">Asking Price</div>
+              <div class="umi-price">₹{{ item.price|inr }}</div>
+            </div>
+            <a href="{% url 'listings:detail' item.pk %}" class="btn btn-sm btn-umi-dark px-3">View Details</a>
           </div>
         </div>
-      </div>
+      </article>
     </div>
   {% empty %}
     <div class="col-12">
       <div class="umi-card p-5 text-center text-muted">
-        <i class="bi bi-search fs-2 d-block mb-2"></i>
-        No machinery listings matched your filters.
+        <i class="bi bi-search fs-1 d-block mb-2 text-warning"></i>
+        <div class="fw-semibold text-dark mb-1">No machinery matched your filters</div>
+        <a href="{% url 'listings:list' %}" class="btn btn-sm btn-outline-dark mt-2">Clear Filters</a>
       </div>
     </div>
   {% endfor %}

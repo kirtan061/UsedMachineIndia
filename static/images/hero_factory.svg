@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 540" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1280" y2="540" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#0f172a"/>
+      <stop offset="0.6" stop-color="#1e293b"/>
+      <stop offset="1" stop-color="#334155"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.78" cy="0.32" r="0.55">
+      <stop offset="0" stop-color="#f59e0b" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#f59e0b" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="44" height="44" patternUnits="userSpaceOnUse">
+      <path d="M 44 0 L 0 0 0 44" stroke="#94a3b8" stroke-opacity="0.12" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="1280" height="540" fill="url(#bg)"/>
+  <rect width="1280" height="540" fill="url(#grid)"/>
+  <rect width="1280" height="540" fill="url(#glow)"/>
+  <!-- Precision gear silhouettes on right side -->
+  <g transform="translate(1030 250)" opacity="0.22" stroke="#f59e0b" stroke-width="3">
+    <circle r="165" fill="none"/>
+    <circle r="128" fill="none" stroke-dasharray="18 14" stroke-width="16"/>
+    <circle r="76" fill="none" stroke-width="4"/>
+    <circle r="28" fill="#f59e0b" fill-opacity="0.25"/>
+  </g>
+  <g transform="translate(865 395)" opacity="0.16" stroke="#cbd5e1" stroke-width="2">
+    <circle r="86" fill="none"/>
+    <circle r="68" fill="none" stroke-dasharray="12 10" stroke-width="10"/>
+    <circle r="30" fill="none"/>
+  </g>
+  <!-- Factory skyline / industrial truss lines -->
+  <path d="M0 445 H1280" stroke="#f59e0b" stroke-opacity="0.28" stroke-width="2"/>
+  <path d="M740 445 V295 L810 255 V445 M820 445 V330 H920 V445 M935 445 V240 L1005 205 L1075 240 V445" stroke="#cbd5e1" stroke-opacity="0.18" stroke-width="2" fill="#0f172a" fill-opacity="0.25"/>
+</svg>

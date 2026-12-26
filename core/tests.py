@@ -266,3 +266,62 @@ class MarketplaceWeek1Tests(TestCase):
         self.assertEqual(inr(12500000), "1,25,00,000")
         self.assertEqual(inr(950), "950")
         self.assertEqual(inr(None), "0")
+
+    def test_listing_sorting_and_related_listings(self):
+        cheap = MachineryListing.objects.create(
+            seller=self.seller,
+            category=self.category,
+            title="Mini Lathe Compact",
+            brand="ACE",
+            year_of_manufacture=2017,
+            condition=MachineryListing.Condition.FAIR,
+            price=Decimal("200000.00"),
+            location_city="Rajkot",
+            location_state="Gujarat",
+            specifications="Compact benchtop lathe",
+            status=MachineryListing.Status.ACTIVE,
+        )
+        expensive = MachineryListing.objects.create(
+            seller=self.seller,
+            category=self.category,
+            title="Heavy CNC Turning Mill",
+            brand="BFW",
+            year_of_manufacture=2024,
+            condition=MachineryListing.Condition.EXCELLENT,
+            price=Decimal("1800000.00"),
+            location_city="Pune",
+            location_state="Maharashtra",
+            specifications="Heavy duty CNC mill",
+            status=MachineryListing.Status.ACTIVE,
+        )
+
+        asc = self.client.get(reverse("listings:list"), {"sort": "price_asc"})
+        self.assertEqual(list(asc.context["listings"])[0].pk, cheap.pk)
+
+        desc = self.client.get(reverse("listings:list"), {"sort": "price_desc"})
+        self.assertEqual(list(desc.context["listings"])[0].pk, expensive.pk)
+
+        year_desc = self.client.get(reverse("listings:list"), {"sort": "year_desc"})
+        self.assertEqual(list(year_desc.context["listings"])[0].pk, expensive.pk)
+
+        detail = self.client.get(reverse("listings:detail", args=[self.listing.pk]))
+        self.assertEqual(detail.status_code, 200)
+        related_pks = {item.pk for item in detail.context["related_listings"]}
+        self.assertIn(cheap.pk, related_pks)
+        self.assertIn(expensive.pk, related_pks)
+        self.assertNotIn(self.listing.pk, related_pks)
+
+    def test_admin_listing_status_moderation(self):
+        self.client.force_login(self.admin)
+        resp = self.client.post(
+            reverse("admin_panel:update_listing_status", args=[self.listing.pk]),
+            {"status": MachineryListing.Status.SOLD},
+        )
+        self.assertRedirects(resp, reverse("admin_panel:dashboard"))
+        self.listing.refresh_from_db()
+        self.assertEqual(self.listing.status, MachineryListing.Status.SOLD)
+
+        dash = self.client.get(reverse("admin_panel:dashboard"))
+        self.assertContains(dash, "Listings Moderation")
+        self.assertContains(dash, "Recent Buyer Enquiries")
+        self.assertContains(dash, "Contact Messages")

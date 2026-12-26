@@ -33,6 +33,7 @@ def dashboard(request):
             "stats": stats,
             "seller_profiles": seller_profiles,
             "recent_listings": recent_listings,
+            "listing_status_choices": MachineryListing.Status.choices,
             "recent_enquiries": recent_enquiries,
             "recent_messages": recent_messages,
         },

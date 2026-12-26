@@ -6,7 +6,7 @@
   <div>
     <div class="umi-section-eyebrow">Industrial Inventory</div>
     <h1 class="h3 fw-bold mb-0">Machinery Listings</h1>
-    <small class="text-muted">Showing {{ listings|length }} active machine{{ listings|length|pluralize }} across India.</small>
+    <small class="text-muted">Showing {{ total_results }} active machine{{ total_results|pluralize }} across India.</small>
   </div>
   {% if user.is_authenticated and user.is_seller %}
     <a href="{% url 'listings:create' %}" class="btn btn-umi px-3"><i class="bi bi-plus-circle me-1"></i>Post Machine</a>
@@ -15,11 +15,11 @@
 
 <form method="get" class="umi-card p-3 p-md-4 mb-4">
   <div class="row g-2 g-md-3 align-items-end">
-    <div class="col-md-4">
+    <div class="col-md-3">
       <label class="form-label small fw-semibold mb-1">Keyword</label>
       <input type="text" name="q" value="{{ filters.q }}" class="form-control" placeholder="Title, brand, model...">
     </div>
-    <div class="col-md-3">
+    <div class="col-md-2">
       <label class="form-label small fw-semibold mb-1">Category</label>
       <select name="category" class="form-select">
         <option value="">All Categories</option>
@@ -41,10 +41,29 @@
       <label class="form-label small fw-semibold mb-1">City</label>
       <input type="text" name="city" value="{{ filters.city }}" class="form-control" placeholder="Ahmedabad">
     </div>
+    <div class="col-md-2">
+      <label class="form-label small fw-semibold mb-1">Sort By</label>
+      <select name="sort" class="form-select">
+        {% for val, label in sort_options %}
+          <option value="{{ val }}" {% if filters.sort == val %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
     <div class="col-md-1 d-grid">
-      <button type="submit" class="btn btn-umi"><i class="bi bi-search"></i></button>
+      <button type="submit" class="btn btn-umi" title="Apply Filters"><i class="bi bi-search"></i></button>
     </div>
   </div>
+  {% if has_filters %}
+    <div class="d-flex flex-wrap align-items-center gap-2 mt-3 pt-2 border-top">
+      <span class="small text-muted">Active filters:</span>
+      {% if filters.q %}<span class="badge bg-light text-dark border">Search: {{ filters.q }}</span>{% endif %}
+      {% if filters.category %}<span class="badge bg-light text-dark border">Category: {{ filters.category }}</span>{% endif %}
+      {% if filters.condition %}<span class="badge bg-light text-dark border">Condition: {{ filters.condition }}</span>{% endif %}
+      {% if filters.city %}<span class="badge bg-light text-dark border">City: {{ filters.city }}</span>{% endif %}
+      {% if filters.sort != 'newest' %}<span class="badge bg-light text-dark border">Sorted</span>{% endif %}
+      <a href="{% url 'listings:list' %}" class="btn btn-sm btn-link text-danger text-decoration-none ms-auto p-0">Clear All</a>
+    </div>
+  {% endif %}
 </form>
 
 <div class="row g-4">
@@ -89,4 +108,30 @@
     </div>
   {% endfor %}
 </div>
+
+{% if page_obj.has_other_pages %}
+  <nav aria-label="Listings pagination" class="mt-4">
+    <ul class="pagination justify-content-center mb-0">
+      {% if page_obj.has_previous %}
+        <li class="page-item">
+          <a class="page-link" href="?{% if filter_querystring %}{{ filter_querystring }}&{% endif %}page={{ page_obj.previous_page_number }}">Previous</a>
+        </li>
+      {% else %}
+        <li class="page-item disabled"><span class="page-link">Previous</span></li>
+      {% endif %}
+      {% for num in page_obj.paginator.page_range %}
+        <li class="page-item {% if page_obj.number == num %}active{% endif %}">
+          <a class="page-link" href="?{% if filter_querystring %}{{ filter_querystring }}&{% endif %}page={{ num }}">{{ num }}</a>
+        </li>
+      {% endfor %}
+      {% if page_obj.has_next %}
+        <li class="page-item">
+          <a class="page-link" href="?{% if filter_querystring %}{{ filter_querystring }}&{% endif %}page={{ page_obj.next_page_number }}">Next</a>
+        </li>
+      {% else %}
+        <li class="page-item disabled"><span class="page-link">Next</span></li>
+      {% endif %}
+    </ul>
+  </nav>
+{% endif %}
 {% endblock %}

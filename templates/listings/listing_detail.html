@@ -111,4 +111,42 @@
     </div>
   </div>
 </div>
+
+{% if related_listings %}
+  <section class="mt-5">
+    <div class="d-flex justify-content-between align-items-end mb-3">
+      <div>
+        <div class="umi-section-eyebrow">Similar Inventory</div>
+        <h2 class="h4 fw-bold mb-0">Related Machinery</h2>
+      </div>
+      <a href="{% url 'listings:list' %}" class="btn btn-sm btn-outline-dark">View All</a>
+    </div>
+    <div class="row g-4">
+      {% for item in related_listings %}
+        <div class="col-md-4">
+          <article class="umi-card umi-card-hover h-100 d-flex flex-column overflow-hidden">
+            <a href="{% url 'listings:detail' item.pk %}" class="umi-thumb-wrap d-block" style="height: 170px;">
+              {% if item.main_image %}
+                <img src="{{ item.main_image.url }}" class="umi-thumb" alt="{{ item.title }}" loading="lazy" decoding="async">
+              {% else %}
+                <img src="{% static item.category.slug|category_image %}" class="umi-thumb" alt="{{ item.title }}" loading="lazy" decoding="async">
+              {% endif %}
+              <span class="umi-overlay-badge {{ item.condition|condition_badge }}">{{ item.get_condition_display }}</span>
+            </a>
+            <div class="p-3 d-flex flex-column flex-grow-1">
+              <div class="small text-muted mb-1">{{ item.category.name }}</div>
+              <h3 class="h6 fw-bold mb-2">
+                <a href="{% url 'listings:detail' item.pk %}" class="text-decoration-none text-dark">{{ item.title }}</a>
+              </h3>
+              <div class="mt-auto d-flex justify-content-between align-items-center pt-2 border-top">
+                <span class="umi-price" style="font-size: 1.05rem;">₹{{ item.price|inr }}</span>
+                <a href="{% url 'listings:detail' item.pk %}" class="btn btn-sm btn-umi-dark px-3">Details</a>
+              </div>
+            </div>
+          </article>
+        </div>
+      {% endfor %}
+    </div>
+  </section>
+{% endif %}
 {% endblock %}

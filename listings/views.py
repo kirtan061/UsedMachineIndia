@@ -1,5 +1,6 @@
 from django.contrib import messages
 from django.core.exceptions import PermissionDenied
+from django.core.paginator import Paginator
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
 
@@ -9,13 +10,23 @@ from enquiries.forms import BuyerEnquiryForm
 from .forms import MachineryListingForm
 from .models import Category, MachineryListing
 
+SORT_OPTIONS = {
+    "newest": ("-created_at", "Newest First"),
+    "price_asc": ("price", "Price: Low to High"),
+    "price_desc": ("-price", "Price: High to Low"),
+    "year_desc": ("-year_of_manufacture", "Year: Newest"),
+}
+
 
 def listing_list(request):
-    qs = MachineryListing.objects.filter(status=MachineryListing.Status.ACTIVE).select_related("category", "seller")
+    qs = MachineryListing.objects.filter(status=MachineryListing.Status.ACTIVE).select_related("category")
     query = request.GET.get("q", "").strip()
     category_slug = request.GET.get("category", "").strip()
     condition = request.GET.get("condition", "").strip()
     city = request.GET.get("city", "").strip()
+    sort_key = request.GET.get("sort", "newest").strip()
+    if sort_key not in SORT_OPTIONS:
+        sort_key = "newest"
 
     if query:
         qs = qs.filter(
@@ -31,15 +42,35 @@ def listing_list(request):
     if city:
         qs = qs.filter(location_city__icontains=city)
 
+    qs = qs.order_by(SORT_OPTIONS[sort_key][0], "-id")
+
+    paginator = Paginator(qs, 9)
+    page_obj = paginator.get_page(request.GET.get("page"))
+
+    query_params = request.GET.copy()
+    query_params.pop("page", None)
+
     categories = Category.objects.all()
+    has_filters = any([query, category_slug, condition, city, sort_key != "newest"])
     return render(
         request,
         "listings/listing_list.html",
         {
-            "listings": qs,
+            "page_obj": page_obj,
+            "listings": page_obj.object_list,
+            "total_results": paginator.count,
             "categories": categories,
             "conditions": MachineryListing.Condition.choices,
-            "filters": {"q": query, "category": category_slug, "condition": condition, "city": city},
+            "sort_options": [(k, v[1]) for k, v in SORT_OPTIONS.items()],
+            "filters": {
+                "q": query,
+                "category": category_slug,
+                "condition": condition,
+                "city": city,
+                "sort": sort_key,
+            },
+            "has_filters": has_filters,
+            "filter_querystring": query_params.urlencode(),
         },
     )
 
@@ -50,6 +81,24 @@ def listing_detail(request, pk):
         user = request.user
         if not (user.is_authenticated and (user == listing.seller or user.is_admin_user)):
             raise PermissionDenied("This listing is not currently available.")
+
+    related_listings = (
+        MachineryListing.objects.filter(
+            category=listing.category,
+            status=MachineryListing.Status.ACTIVE,
+        )
+        .exclude(pk=listing.pk)
+        .select_related("category")[:3]
+    )
+    if len(related_listings) < 3:
+        extra_ids = [listing.pk] + [item.pk for item in related_listings]
+        extras = list(
+            MachineryListing.objects.filter(status=MachineryListing.Status.ACTIVE)
+            .exclude(pk__in=extra_ids)
+            .select_related("category")[: 3 - len(related_listings)]
+        )
+        related_listings = list(related_listings) + extras
+
     enquiry_form = BuyerEnquiryForm()
     return render(
         request,
@@ -57,6 +106,7 @@ def listing_detail(request, pk):
         {
             "listing": listing,
             "enquiry_form": enquiry_form,
+            "related_listings": related_listings,
         },
     )
 

@@ -2,16 +2,16 @@
 
 A Python Django web marketplace connecting industrial machinery **Buyers**, **Sellers**, and **Administrators** across India.
 
-## Week 1 Scope (Project Initialization & Django Setup)
+## Key Features
 - Django project `UsedMachineIndia` configured with SQLite, environment-based settings (`python-dotenv`), `templates/`, `static/`, and `media/` folders.
 - Six registered apps:
-  - `core` — Home, About, Contact (validated form), and `seed_categories` command.
+  - `core` — Home (hero search, glass KPI cards, category grid, "How It Works", Seller CTA), About, Contact (validated form), and `seed_categories` command.
   - `accounts` — Custom `User` model with `BUYER`, `SELLER`, and `ADMIN` roles, registration, login/logout, profile edit, and role decorators.
-  - `listings` — `Category` and `MachineryListing` models, search/filters, detail view, seller CRUD with image uploads.
+  - `listings` — `Category` and `MachineryListing` CRUD, search/filter, **sorting** (`Newest`, `Price Low–High`, `Price High–Low`, `Year Newest`), active filter chips, **pagination**, **related machinery** suggestions, media image upload, and Indian Rupee (`₹`) formatting.
   - `enquiries` — `BuyerEnquiry` submission, buyer sent enquiries, seller received enquiries & status updates.
   - `sellers` — `SellerProfile` directory, detail view, seller dashboard, and profile management.
-  - `admin_panel` — Centralized admin dashboard with KPIs and seller verification toggle.
-- Shared responsive base template (`templates/base.html`) using Bootstrap 5 + custom CSS (`static/css/style.css`).
+  - `admin_panel` — Centralized admin dashboard with KPIs, seller verification toggle, **listings status moderation**, recent buyer enquiries, and contact messages inbox.
+- Shared responsive UI (`templates/base.html`) using Bootstrap 5, bespoke industrial SVG artwork (`static/images/`), lazy-loaded images, async fonts, and deferred scripts for fast rendering.
 
 ## Local Setup
 

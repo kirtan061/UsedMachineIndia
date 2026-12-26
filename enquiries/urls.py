@@ -9,4 +9,5 @@ urlpatterns = [
     path("my/", views.my_enquiries, name="my_enquiries"),
     path("received/", views.seller_enquiries, name="seller_enquiries"),
     path("<int:pk>/status/", views.update_enquiry_status, name="update_status"),
+    path("<int:pk>/cancel/", views.cancel_enquiry, name="cancel"),
 ]

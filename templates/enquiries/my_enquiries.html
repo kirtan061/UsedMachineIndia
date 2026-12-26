@@ -19,6 +19,7 @@
           <th>Offer</th>
           <th>Status</th>
           <th>Date</th>
+          <th>Action</th>
         </tr>
       </thead>
       <tbody>
@@ -29,9 +30,19 @@
             <td class="fw-semibold">{% if enq.offered_price %}₹{{ enq.offered_price|inr }}{% else %}—{% endif %}</td>
             <td><span class="badge bg-info-subtle text-dark">{{ enq.get_status_display }}</span></td>
             <td class="small text-muted">{{ enq.created_at|date:"d M Y" }}</td>
+            <td>
+              {% if enq.status == 'OPEN' %}
+                <form method="post" action="{% url 'enquiries:cancel' enq.pk %}">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-sm btn-outline-danger">Cancel</button>
+                </form>
+              {% else %}
+                <span class="small text-muted">—</span>
+              {% endif %}
+            </td>
           </tr>
         {% empty %}
-          <tr><td colspan="5" class="text-center text-muted py-4">You haven't sent any enquiries yet.</td></tr>
+          <tr><td colspan="6" class="text-center text-muted py-4">You haven't sent any enquiries yet.</td></tr>
         {% endfor %}
       </tbody>
     </table>

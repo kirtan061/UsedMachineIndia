@@ -402,6 +402,25 @@ main {
   box-shadow: var(--umi-shadow-sm);
 }
 
+/* Pagination */
+.pagination .page-link {
+  color: var(--umi-navy);
+  border-color: var(--umi-border);
+  font-weight: 500;
+}
+
+.pagination .page-link:hover {
+  background-color: var(--umi-amber-light);
+  color: var(--umi-navy);
+  border-color: var(--umi-amber);
+}
+
+.pagination .page-item.active .page-link {
+  background-color: var(--umi-navy);
+  border-color: var(--umi-navy);
+  color: #ffffff;
+}
+
 @media (max-width: 767.98px) {
   .umi-hero {
     padding: 2.25rem 1.35rem;

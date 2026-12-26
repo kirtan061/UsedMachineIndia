@@ -325,3 +325,48 @@ class MarketplaceWeek1Tests(TestCase):
         self.assertContains(dash, "Listings Moderation")
         self.assertContains(dash, "Recent Buyer Enquiries")
         self.assertContains(dash, "Contact Messages")
+
+    def test_seller_directory_search_and_verified_filter(self):
+        unverified_user = User.objects.create_user(
+            username="unv_seller",
+            email="unv@example.com",
+            password="StrongPassword!123",
+            role=User.Role.SELLER,
+        )
+        SellerProfile.objects.create(
+            user=unverified_user,
+            business_name="Unverified Works",
+            city="Surat",
+            state="Gujarat",
+            is_verified=False,
+        )
+        self.seller_profile.is_verified = True
+        self.seller_profile.save(update_fields=["is_verified"])
+
+        verified_resp = self.client.get(reverse("sellers:list"), {"verified": "1"})
+        self.assertContains(verified_resp, "Patel Industrial Works")
+        self.assertNotContains(verified_resp, "Unverified Works")
+
+        city_resp = self.client.get(reverse("sellers:list"), {"city": "Surat"})
+        self.assertContains(city_resp, "Unverified Works")
+        self.assertNotContains(city_resp, "Patel Industrial Works")
+
+    def test_buyer_cancel_enquiry_and_password_change_page(self):
+        enq = BuyerEnquiry.objects.create(
+            listing=self.listing,
+            buyer=self.buyer,
+            contact_phone="9998887776",
+            message="Checking availability",
+            status=BuyerEnquiry.Status.OPEN,
+        )
+        # Other user cannot cancel buyer's enquiry
+        self.client.force_login(self.other_seller)
+        self.assertEqual(self.client.post(reverse("enquiries:cancel", args=[enq.pk])).status_code, 403)
+        self.assertTrue(BuyerEnquiry.objects.filter(pk=enq.pk).exists())
+
+        # Buyer cancels own open enquiry and can open password change page
+        self.client.force_login(self.buyer)
+        resp = self.client.post(reverse("enquiries:cancel", args=[enq.pk]))
+        self.assertRedirects(resp, reverse("enquiries:my_enquiries"))
+        self.assertFalse(BuyerEnquiry.objects.filter(pk=enq.pk).exists())
+        self.assertEqual(self.client.get(reverse("accounts:password_change")).status_code, 200)

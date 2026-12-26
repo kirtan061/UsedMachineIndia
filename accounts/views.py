@@ -1,12 +1,13 @@
 from django.contrib import messages
 from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required
-from django.contrib.auth.views import LoginView
+from django.contrib.auth.views import LoginView, PasswordChangeView
 from django.shortcuts import redirect, render
+from django.urls import reverse_lazy
 
 from sellers.models import SellerProfile
 
-from .forms import ProfileUpdateForm, StyledLoginForm, UserRegistrationForm
+from .forms import ProfileUpdateForm, StyledLoginForm, StyledPasswordChangeForm, UserRegistrationForm
 from .models import User
 
 
@@ -70,3 +71,13 @@ def profile(request):
     else:
         form = ProfileUpdateForm(instance=request.user)
     return render(request, "accounts/profile.html", {"form": form})
+
+
+class UserPasswordChangeView(PasswordChangeView):
+    form_class = StyledPasswordChangeForm
+    template_name = "accounts/password_change.html"
+    success_url = reverse_lazy("accounts:profile")
+
+    def form_valid(self, form):
+        messages.success(self.request, "Your password has been updated successfully.")
+        return super().form_valid(form)

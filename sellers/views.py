@@ -1,5 +1,5 @@
 from django.contrib import messages
-from django.db.models import Count
+from django.db.models import Count, Q
 from django.shortcuts import get_object_or_404, redirect, render
 
 from accounts.decorators import seller_required
@@ -11,10 +11,34 @@ from .models import SellerProfile
 
 
 def seller_list(request):
+    query = request.GET.get("q", "").strip()
+    city = request.GET.get("city", "").strip()
+    verified_only = request.GET.get("verified", "").strip() == "1"
+
     sellers = SellerProfile.objects.select_related("user").annotate(
-        listing_count=Count("user__machinery_listings")
+        listing_count=Count(
+            "user__machinery_listings",
+            filter=Q(user__machinery_listings__status=MachineryListing.Status.ACTIVE),
+        )
     )
-    return render(request, "sellers/seller_list.html", {"sellers": sellers})
+    if query:
+        sellers = sellers.filter(
+            Q(business_name__icontains=query) | Q(description__icontains=query)
+        )
+    if city:
+        sellers = sellers.filter(city__icontains=city)
+    if verified_only:
+        sellers = sellers.filter(is_verified=True)
+
+    return render(
+        request,
+        "sellers/seller_list.html",
+        {
+            "sellers": sellers,
+            "filters": {"q": query, "city": city, "verified": verified_only},
+            "has_filters": bool(query or city or verified_only),
+        },
+    )
 
 
 def seller_detail(request, pk):

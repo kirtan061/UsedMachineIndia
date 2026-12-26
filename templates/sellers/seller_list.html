@@ -6,6 +6,32 @@
   <h1 class="h3 fw-bold mb-0">Registered Machinery Sellers</h1>
   <small class="text-muted">Connect with verified industrial dealers and manufacturers across India.</small>
 </div>
+
+<form method="get" class="umi-card p-3 p-md-4 mb-4">
+  <div class="row g-2 g-md-3 align-items-end">
+    <div class="col-md-5">
+      <label class="form-label small fw-semibold mb-1">Business Name</label>
+      <input type="text" name="q" value="{{ filters.q }}" class="form-control" placeholder="Search seller or specialization...">
+    </div>
+    <div class="col-md-3">
+      <label class="form-label small fw-semibold mb-1">City</label>
+      <input type="text" name="city" value="{{ filters.city }}" class="form-control" placeholder="Ahmedabad">
+    </div>
+    <div class="col-md-2">
+      <div class="form-check mb-2">
+        <input class="form-check-input" type="checkbox" name="verified" value="1" id="verifiedOnly" {% if filters.verified %}checked{% endif %}>
+        <label class="form-check-label small fw-semibold" for="verifiedOnly">Verified only</label>
+      </div>
+    </div>
+    <div class="col-md-2 d-flex gap-2">
+      <button type="submit" class="btn btn-umi flex-grow-1"><i class="bi bi-search me-1"></i>Filter</button>
+      {% if has_filters %}
+        <a href="{% url 'sellers:list' %}" class="btn btn-outline-secondary" title="Clear"><i class="bi bi-x-lg"></i></a>
+      {% endif %}
+    </div>
+  </div>
+</form>
+
 <div class="row g-4">
   {% for seller in sellers %}
     <div class="col-md-6 col-lg-4">
@@ -24,13 +50,13 @@
         <div class="small text-muted mb-2"><i class="bi bi-geo-alt me-1"></i>{{ seller.city|default:"India" }}{% if seller.state %}, {{ seller.state }}{% endif %}</div>
         <p class="small text-secondary mb-3">{{ seller.description|default:"Industrial machinery seller on UsedMachineIndia."|truncatewords:22 }}</p>
         <div class="mt-auto d-flex justify-content-between align-items-center pt-3 border-top">
-          <span class="umi-meta-chip"><i class="bi bi-box-seam"></i> {{ seller.listing_count }} listing{{ seller.listing_count|pluralize }}</span>
+          <span class="umi-meta-chip"><i class="bi bi-box-seam"></i> {{ seller.listing_count }} active</span>
           <a href="{% url 'sellers:detail' seller.pk %}" class="btn btn-sm btn-umi-dark px-3">View Profile</a>
         </div>
       </div>
     </div>
   {% empty %}
-    <div class="col-12"><div class="umi-card p-5 text-center text-muted">No seller profiles yet.</div></div>
+    <div class="col-12"><div class="umi-card p-5 text-center text-muted">No sellers matched your filter.</div></div>
   {% endfor %}
 </div>
 {% endblock %}

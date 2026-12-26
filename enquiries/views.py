@@ -69,3 +69,17 @@ def update_enquiry_status(request, pk):
         else:
             messages.error(request, "Invalid status selected.")
     return redirect("enquiries:seller_enquiries")
+
+
+@login_required
+def cancel_enquiry(request, pk):
+    enquiry = get_object_or_404(BuyerEnquiry, pk=pk)
+    if enquiry.buyer != request.user and not request.user.is_admin_user:
+        raise PermissionDenied("You can only cancel your own enquiries.")
+    if request.method == "POST":
+        if enquiry.status != BuyerEnquiry.Status.OPEN:
+            messages.warning(request, "Only open enquiries can be cancelled.")
+        else:
+            enquiry.delete()
+            messages.success(request, "Enquiry cancelled successfully.")
+    return redirect("enquiries:my_enquiries")

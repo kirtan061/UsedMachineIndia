@@ -5,9 +5,9 @@ A Python Django web marketplace connecting industrial machinery **Buyers**, **Se
 ## Key Features
 - Django project `UsedMachineIndia` configured with SQLite, environment-based settings (`python-dotenv`), `templates/`, `static/`, and `media/` folders.
 - Six registered apps:
-  - `core` — Home (hero search, glass KPI cards, category grid, "How It Works", Seller CTA), About, Contact (validated form), and `seed_categories` command.
-  - `accounts` — Custom `User` model with `BUYER`, `SELLER`, and `ADMIN` roles, registration, login/logout, profile edit, and role decorators.
-  - `listings` — `Category` and `MachineryListing` CRUD, search/filter, **sorting** (`Newest`, `Price Low–High`, `Price High–Low`, `Year Newest`), active filter chips, **pagination**, **related machinery** suggestions, media image upload, and Indian Rupee (`₹`) formatting.
+  - `core` — Public marketplace pages (**Home**, **About**, **How It Works**, **Seller Information**, and **Contact** with support details + validated form) plus `seed_categories` command.
+  - `accounts` — Custom `User` model with `BUYER`, `SELLER`, and `ADMIN` roles, role-aware registration (`?role=BUYER` / `?role=SELLER`), login/logout, profile edit, password change, and role decorators.
+  - `listings` — `Category` and `MachineryListing` CRUD, search/filter, **sorting** (`Newest`, `Price Low–High`, `Price High–Low`, `Year Newest`), active filter chips, **pagination**, **related machinery** suggestions, reusable listing card partial (`templates/partials/_listing_card.html`), media image upload, and Indian Rupee (`₹`) formatting.
   - `enquiries` — `BuyerEnquiry` submission, buyer sent enquiries, seller received enquiries & status updates.
   - `sellers` — `SellerProfile` directory, detail view, seller dashboard, and profile management.
   - `admin_panel` — Centralized admin dashboard with KPIs, seller verification toggle, **listings status moderation**, recent buyer enquiries, and contact messages inbox.

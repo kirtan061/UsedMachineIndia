@@ -39,7 +39,30 @@ def home(request):
 
 
 def about(request):
-    return render(request, "core/about.html")
+    stats = {
+        "listings": MachineryListing.objects.filter(status=MachineryListing.Status.ACTIVE).count(),
+        "categories": Category.objects.count(),
+        "sellers": SellerProfile.objects.count(),
+    }
+    return render(request, "core/about.html", {"stats": stats})
+
+
+def how_it_works(request):
+    return render(request, "core/how_it_works.html")
+
+
+def seller_info(request):
+    stats = {
+        "active_listings": MachineryListing.objects.filter(status=MachineryListing.Status.ACTIVE).count(),
+        "verified_sellers": SellerProfile.objects.filter(is_verified=True).count(),
+        "categories": Category.objects.count(),
+    }
+    categories = Category.objects.order_by("name")[:8]
+    return render(
+        request,
+        "core/seller_info.html",
+        {"stats": stats, "categories": categories},
+    )
 
 
 def contact(request):

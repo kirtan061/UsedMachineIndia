@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% load static marketplace_tags %}
+{% block title %}Seller Information — UsedMachineIndia{% endblock %}
+{% block content %}
+<section class="umi-hero mb-5" style="background-image: url('{% static 'images/hero_factory.svg' %}'); padding: 2.75rem 2.25rem;">
+  <div class="umi-hero-content">
+    <div class="row align-items-center g-4">
+      <div class="col-lg-8">
+        <span class="umi-pill mb-3"><i class="bi bi-shop"></i> For Factories, Dealers &amp; OEMs</span>
+        <h1 class="display-6 fw-bold mb-2">Turn Idle Industrial Machinery into Working Capital</h1>
+        <p class="lead text-light opacity-75 mb-4" style="max-width: 640px;">List surplus CNC, lathe, press, packaging, and molding machines directly to genuine industrial buyers across India.</p>
+        <div class="d-flex flex-wrap gap-2">
+          {% if user.is_authenticated and user.is_seller %}
+            <a href="{% url 'listings:create' %}" class="btn btn-umi btn-lg px-4"><i class="bi bi-plus-circle me-1"></i>Post a Machine</a>
+            <a href="{% url 'sellers:dashboard' %}" class="btn btn-outline-light btn-lg px-4">Seller Dashboard</a>
+          {% else %}
+            <a href="{% url 'accounts:register' %}?role=SELLER" class="btn btn-umi btn-lg px-4"><i class="bi bi-person-plus me-1"></i>Register as Seller</a>
+            <a href="{% url 'sellers:list' %}" class="btn btn-outline-light btn-lg px-4">View Seller Directory</a>
+          {% endif %}
+        </div>
+      </div>
+      <div class="col-lg-4">
+        <div class="row g-3">
+          <div class="col-6">
+            <div class="umi-glass-stat">
+              <div class="h2 fw-bold mb-0">{{ stats.verified_sellers }}</div>
+              <small class="text-light opacity-75">Verified Sellers</small>
+            </div>
+          </div>
+          <div class="col-6">
+            <div class="umi-glass-stat">
+              <div class="h2 fw-bold mb-0">{{ stats.categories }}</div>
+              <small class="text-light opacity-75">Categories</small>
+            </div>
+          </div>
+          <div class="col-12">
+            <div class="umi-glass-stat d-flex justify-content-between align-items-center">
+              <div>
+                <div class="h2 fw-bold mb-0">{{ stats.active_listings }}</div>
+                <small class="text-light opacity-75">Active Machines Listed</small>
+              </div>
+              <i class="bi bi-graph-up-arrow fs-2 text-warning opacity-75"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="mb-5">
+  <div class="umi-section-eyebrow">Seller Benefits</div>
+  <h2 class="h3 fw-bold mb-3">Why List on UsedMachineIndia?</h2>
+  <div class="row g-4">
+    <div class="col-md-6 col-lg-3">
+      <div class="umi-card p-4 h-100">
+        <div class="umi-cat-icon mb-3"><i class="bi bi-people"></i></div>
+        <h3 class="h6 fw-bold mb-2">Direct Industrial Buyers</h3>
+        <p class="small text-muted mb-0">Receive structured enquiries with buyer phone numbers and offered prices — no spam brokers.</p>
+      </div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+      <div class="umi-card p-4 h-100">
+        <div class="umi-cat-icon mb-3"><i class="bi bi-patch-check"></i></div>
+        <h3 class="h6 fw-bold mb-2">Verified Business Badge</h3>
+        <p class="small text-muted mb-0">Build buyer confidence with GST-ready seller profiles reviewed by platform administrators.</p>
+      </div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+      <div class="umi-card p-4 h-100">
+        <div class="umi-cat-icon mb-3"><i class="bi bi-sliders"></i></div>
+        <h3 class="h6 fw-bold mb-2">Easy Seller Dashboard</h3>
+        <p class="small text-muted mb-0">Create, edit, pause, or mark machines as sold anytime, and track every enquiry status in one place.</p>
+      </div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+      <div class="umi-card p-4 h-100">
+        <div class="umi-cat-icon mb-3"><i class="bi bi-geo-alt"></i></div>
+        <h3 class="h6 fw-bold mb-2">Pan-India Reach</h3>
+        <p class="small text-muted mb-0">Connect with manufacturing hubs across Gujarat, Maharashtra, Tamil Nadu, NCR, and more.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="row g-4 mb-5">
+  <div class="col-lg-7">
+    <div class="umi-card p-4 h-100">
+      <div class="umi-section-eyebrow">Before You List</div>
+      <h2 class="h4 fw-bold mb-3">What to Prepare for a Fast Sale</h2>
+      <ul class="list-group list-group-flush small">
+        <li class="list-group-item px-0"><i class="bi bi-check-circle-fill text-success me-2"></i><strong>Clear Machine Title:</strong> Include machine type, brand, and model (e.g., CNC Turning Center LMW LL20T).</li>
+        <li class="list-group-item px-0"><i class="bi bi-check-circle-fill text-success me-2"></i><strong>Manufacturing Year &amp; Condition:</strong> Honest condition rating (Excellent, Refurbished, Good, or Fair).</li>
+        <li class="list-group-item px-0"><i class="bi bi-check-circle-fill text-success me-2"></i><strong>Technical Specifications:</strong> Power rating, capacity, dimensions, controller, and accessories included.</li>
+        <li class="list-group-item px-0"><i class="bi bi-check-circle-fill text-success me-2"></i><strong>Realistic Asking Price &amp; City:</strong> Transparent pricing in INR helps attract serious factory buyers faster.</li>
+        <li class="list-group-item px-0"><i class="bi bi-check-circle-fill text-success me-2"></i><strong>Business Profile Details:</strong> Company name, city, state, and optional GST number for faster verification.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="umi-card p-4 h-100">
+      <div class="umi-section-eyebrow">Accepted Categories</div>
+      <h2 class="h4 fw-bold mb-3">Equipment You Can List</h2>
+      <div class="d-flex flex-wrap gap-2 mb-4">
+        {% for cat in categories %}
+          <a href="{% url 'listings:list' %}?category={{ cat.slug }}" class="badge bg-light text-dark border text-decoration-none py-2 px-3">
+            <i class="bi {{ cat.slug|category_icon }} text-warning me-1"></i>{{ cat.name }}
+          </a>
+        {% endfor %}
+      </div>
+      <div class="p-3 rounded-3 bg-light border small text-secondary">
+        Have questions about listing multiple machines? <a href="{% url 'core:contact' %}" class="fw-semibold text-decoration-none">Contact our team</a> for assistance.
+      </div>
+    </div>
+  </div>
+</div>
+
+<section class="umi-cta text-center">
+  <h2 class="h3 fw-bold mb-2">Ready to Reach Industrial Buyers Across India?</h2>
+  <p class="text-light opacity-75 mb-4">Set up your seller profile in under two minutes and list your first machine today.</p>
+  <a href="{% url 'accounts:register' %}?role=SELLER" class="btn btn-umi btn-lg px-4"><i class="bi bi-shop me-1"></i>Create Seller Account</a>
+</section>
+{% endblock %}

@@ -370,3 +370,31 @@ class MarketplaceWeek1Tests(TestCase):
         self.assertRedirects(resp, reverse("enquiries:my_enquiries"))
         self.assertFalse(BuyerEnquiry.objects.filter(pk=enq.pk).exists())
         self.assertEqual(self.client.get(reverse("accounts:password_change")).status_code, 200)
+
+    def test_week2_public_pages_and_navigation_links(self):
+        for url_name in ("core:home", "core:about", "core:how_it_works", "core:seller_info", "core:contact"):
+            resp = self.client.get(reverse(url_name))
+            self.assertEqual(resp.status_code, 200, f"{url_name} failed")
+            # Shared layout links reach catalogue, how-it-works, seller-info, and registration
+            self.assertContains(resp, reverse("listings:list"))
+            self.assertContains(resp, reverse("core:how_it_works"))
+            self.assertContains(resp, reverse("core:seller_info"))
+            self.assertContains(resp, reverse("accounts:register"))
+
+        how = self.client.get(reverse("core:how_it_works"))
+        self.assertContains(how, "Buying Used Machinery")
+        self.assertContains(how, "Selling Used Machinery")
+
+        seller_page = self.client.get(reverse("core:seller_info"))
+        self.assertContains(seller_page, "Why List on UsedMachineIndia?")
+        self.assertContains(seller_page, "CNC &amp; Lathe Machines")
+
+    def test_role_preselection_on_registration(self):
+        seller_reg = self.client.get(reverse("accounts:register") + "?role=SELLER")
+        self.assertEqual(seller_reg.status_code, 200)
+        self.assertEqual(seller_reg.context["form"].initial.get("role"), User.Role.SELLER)
+        self.assertContains(seller_reg, "Pre-selected role:")
+
+        buyer_reg = self.client.get(reverse("accounts:register") + "?role=BUYER")
+        self.assertEqual(buyer_reg.status_code, 200)
+        self.assertEqual(buyer_reg.context["form"].initial.get("role"), User.Role.BUYER)

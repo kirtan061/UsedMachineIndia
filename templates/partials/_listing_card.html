@@ -1,0 +1,33 @@
+{% load static marketplace_tags %}
+<article class="umi-card umi-card-hover h-100 d-flex flex-column overflow-hidden">
+  <a href="{% url 'listings:detail' item.pk %}" class="umi-thumb-wrap d-block"{% if compact %} style="height: 170px;"{% endif %}>
+    {% if item.main_image %}
+      <img src="{{ item.main_image.url }}" class="umi-thumb" alt="{{ item.title }}" loading="lazy" decoding="async">
+    {% else %}
+      <img src="{% static item.category.slug|category_image %}" class="umi-thumb" alt="{{ item.title }}" loading="lazy" decoding="async">
+    {% endif %}
+    <span class="umi-overlay-badge {{ item.condition|condition_badge }}">{{ item.get_condition_display }}</span>
+    <span class="umi-overlay-cat">{{ item.category.name }}</span>
+  </a>
+  <div class="p-3 d-flex flex-column flex-grow-1">
+    <h3 class="h6 fw-bold mb-2">
+      <a href="{% url 'listings:detail' item.pk %}" class="text-decoration-none text-dark">{{ item.title }}</a>
+    </h3>
+    {% if not compact %}
+      <div class="d-flex flex-wrap gap-1 mb-3">
+        <span class="umi-meta-chip"><i class="bi bi-building"></i> {{ item.brand }}</span>
+        <span class="umi-meta-chip"><i class="bi bi-calendar3"></i> {{ item.year_of_manufacture }}</span>
+        <span class="umi-meta-chip"><i class="bi bi-geo-alt"></i> {{ item.location_city }}</span>
+      </div>
+    {% else %}
+      <div class="small text-muted mb-2">{{ item.brand }} &middot; {{ item.year_of_manufacture }} &middot; {{ item.location_city }}</div>
+    {% endif %}
+    <div class="mt-auto d-flex justify-content-between align-items-center pt-3 border-top">
+      <div>
+        <div class="text-muted" style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.04em;">Asking Price</div>
+        <div class="umi-price"{% if compact %} style="font-size: 1.05rem;"{% endif %}>₹{{ item.price|inr }}</div>
+      </div>
+      <a href="{% url 'listings:detail' item.pk %}" class="btn btn-sm btn-umi-dark px-3">View Details</a>
+    </div>
+  </div>
+</article>

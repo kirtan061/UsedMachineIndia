@@ -29,6 +29,8 @@
         <ul class="navbar-nav mx-auto mb-2 mb-lg-0 gap-lg-1">
           <li class="nav-item"><a class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}" href="{% url 'core:home' %}">Home</a></li>
           <li class="nav-item"><a class="nav-link {% if request.resolver_match.app_name == 'listings' %}active{% endif %}" href="{% url 'listings:list' %}">Machinery</a></li>
+          <li class="nav-item"><a class="nav-link {% if request.resolver_match.url_name == 'how_it_works' %}active{% endif %}" href="{% url 'core:how_it_works' %}">How It Works</a></li>
+          <li class="nav-item"><a class="nav-link {% if request.resolver_match.url_name == 'seller_info' %}active{% endif %}" href="{% url 'core:seller_info' %}">Sell</a></li>
           <li class="nav-item"><a class="nav-link {% if request.resolver_match.app_name == 'sellers' %}active{% endif %}" href="{% url 'sellers:list' %}">Sellers</a></li>
           <li class="nav-item"><a class="nav-link {% if request.resolver_match.url_name == 'about' %}active{% endif %}" href="{% url 'core:about' %}">About</a></li>
           <li class="nav-item"><a class="nav-link {% if request.resolver_match.url_name == 'contact' %}active{% endif %}" href="{% url 'core:contact' %}">Contact</a></li>
@@ -88,15 +90,17 @@
           <ul class="list-unstyled d-flex flex-column gap-2 mb-0">
             <li><a href="{% url 'listings:list' %}">Browse Machinery</a></li>
             <li><a href="{% url 'sellers:list' %}">Verified Sellers</a></li>
-            <li><a href="{% url 'accounts:register' %}">Sell a Machine</a></li>
+            <li><a href="{% url 'core:seller_info' %}">Seller Information</a></li>
+            <li><a href="{% url 'accounts:register' %}?role=SELLER">Sell a Machine</a></li>
           </ul>
         </div>
         <div class="col-6 col-lg-2">
           <h6 class="mb-3">Company</h6>
           <ul class="list-unstyled d-flex flex-column gap-2 mb-0">
             <li><a href="{% url 'core:about' %}">About Us</a></li>
+            <li><a href="{% url 'core:how_it_works' %}">How It Works</a></li>
             <li><a href="{% url 'core:contact' %}">Contact Support</a></li>
-            <li><a href="{% url 'accounts:login' %}">Member Login</a></li>
+            <li><a href="{% url 'accounts:register' %}?role=BUYER">Buyer Registration</a></li>
           </ul>
         </div>
         <div class="col-lg-3">

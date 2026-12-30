@@ -31,6 +31,10 @@ class UserLoginView(LoginView):
 def register(request):
     if request.user.is_authenticated:
         return redirect("accounts:profile")
+    requested_role = request.GET.get("role", "").strip().upper()
+    initial = {}
+    if requested_role in (User.Role.BUYER, User.Role.SELLER):
+        initial["role"] = requested_role
     if request.method == "POST":
         form = UserRegistrationForm(request.POST)
         if form.is_valid():
@@ -48,8 +52,8 @@ def register(request):
             messages.success(request, f"Welcome to UsedMachineIndia, {user.username}!")
             return redirect("sellers:dashboard" if user.is_seller else "accounts:profile")
     else:
-        form = UserRegistrationForm()
-    return render(request, "accounts/register.html", {"form": form})
+        form = UserRegistrationForm(initial=initial)
+    return render(request, "accounts/register.html", {"form": form, "preselected_role": initial.get("role", "")})
 
 
 @login_required

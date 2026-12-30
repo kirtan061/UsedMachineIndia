@@ -1,11 +1,60 @@
 {% extends "base.html" %}
 {% block title %}Contact — UsedMachineIndia{% endblock %}
 {% block content %}
-<div class="row justify-content-center">
+<div class="umi-page-header mb-4">
+  <div class="umi-section-eyebrow">Support &amp; Enquiries</div>
+  <h1 class="h2 fw-bold mb-1">Contact UsedMachineIndia</h1>
+  <p class="text-muted mb-0">Questions about listing a machine, seller verification, or sourcing equipment? Reach out to our team.</p>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-5">
+    <div class="umi-card p-4 h-100">
+      <h2 class="h5 fw-bold mb-3">Marketplace Support</h2>
+      <div class="d-flex flex-column gap-3 small">
+        <div class="d-flex gap-3">
+          <div class="umi-cat-icon" style="width:40px;height:40px;font-size:1rem;"><i class="bi bi-geo-alt"></i></div>
+          <div>
+            <div class="fw-bold">Office Location</div>
+            <div class="text-muted">Industrial Trade Hub, Ahmedabad, Gujarat, India</div>
+          </div>
+        </div>
+        <div class="d-flex gap-3">
+          <div class="umi-cat-icon" style="width:40px;height:40px;font-size:1rem;"><i class="bi bi-envelope"></i></div>
+          <div>
+            <div class="fw-bold">Email Support</div>
+            <div class="text-muted">support@usedmachineindia.example</div>
+          </div>
+        </div>
+        <div class="d-flex gap-3">
+          <div class="umi-cat-icon" style="width:40px;height:40px;font-size:1rem;"><i class="bi bi-telephone"></i></div>
+          <div>
+            <div class="fw-bold">Phone / Helpdesk</div>
+            <div class="text-muted">+91 98765 00000</div>
+          </div>
+        </div>
+        <div class="d-flex gap-3">
+          <div class="umi-cat-icon" style="width:40px;height:40px;font-size:1rem;"><i class="bi bi-clock"></i></div>
+          <div>
+            <div class="fw-bold">Business Hours</div>
+            <div class="text-muted">Mon–Sat, 9:30 AM – 6:30 PM IST</div>
+          </div>
+        </div>
+      </div>
+      <hr class="my-4">
+      <div class="small text-muted mb-2">Quick links:</div>
+      <div class="d-flex flex-wrap gap-2">
+        <a href="{% url 'core:how_it_works' %}" class="btn btn-sm btn-outline-dark">How It Works</a>
+        <a href="{% url 'core:seller_info' %}" class="btn btn-sm btn-outline-dark">Seller Info</a>
+        <a href="{% url 'listings:list' %}" class="btn btn-sm btn-outline-dark">Browse Machinery</a>
+      </div>
+    </div>
+  </div>
+
   <div class="col-lg-7">
-    <div class="umi-card p-4">
-      <h1 class="h3 fw-bold mb-1">Contact Us</h1>
-      <p class="text-muted mb-4">Have a question about listing or sourcing used industrial machinery? Send us a message.</p>
+    <div class="umi-card p-4 h-100">
+      <h2 class="h5 fw-bold mb-1">Send Us a Message</h2>
+      <p class="small text-muted mb-4">All fields are required. Our team responds to valid enquiries promptly.</p>
       <form method="post" novalidate>
         {% csrf_token %}
         {% for field in form %}
@@ -15,7 +64,7 @@
             {% for error in field.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
           </div>
         {% endfor %}
-        <button type="submit" class="btn btn-umi">Send Message</button>
+        <button type="submit" class="btn btn-umi px-4"><i class="bi bi-send me-1"></i>Send Message</button>
       </form>
     </div>
   </div>

@@ -1,27 +1,48 @@
 {% extends "base.html" %}
 {% block title %}About — UsedMachineIndia{% endblock %}
 {% block content %}
-<div class="row justify-content-center">
-  <div class="col-lg-9">
-    <div class="umi-card p-4 p-md-5">
-      <h1 class="h2 fw-bold mb-3">About UsedMachineIndia</h1>
-      <p class="lead text-muted">A structured Django-powered B2B marketplace built to connect industrial machinery buyers, sellers, and platform administrators across India.</p>
-      <hr>
-      <div class="row g-4 mt-1">
-        <div class="col-md-4">
-          <h3 class="h6 fw-bold"><i class="bi bi-cart-check text-warning me-1"></i> For Buyers</h3>
-          <p class="small text-muted mb-0">Browse used industrial equipment by category, condition, and city, review specs, and send enquiries directly to sellers.</p>
-        </div>
-        <div class="col-md-4">
-          <h3 class="h6 fw-bold"><i class="bi bi-shop text-warning me-1"></i> For Sellers</h3>
-          <p class="small text-muted mb-0">Maintain a verified seller profile, list machinery with images and specs, and track buyer enquiries from a seller dashboard.</p>
-        </div>
-        <div class="col-md-4">
-          <h3 class="h6 fw-bold"><i class="bi bi-shield-check text-warning me-1"></i> For Administrators</h3>
-          <p class="small text-muted mb-0">Verify sellers, moderate listings, review enquiries, and monitor marketplace metrics from a centralized admin panel.</p>
-        </div>
+<div class="umi-page-header mb-4">
+  <div class="umi-section-eyebrow">About the Platform</div>
+  <h1 class="h2 fw-bold mb-1">About UsedMachineIndia</h1>
+  <p class="text-muted mb-0">Connecting Indian manufacturers, industrial dealers, and plant buyers on one transparent B2B marketplace.</p>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-4"><div class="umi-card umi-stat-card p-3"><div class="h3 fw-bold mb-0">{{ stats.listings }}</div><small class="text-muted">Active Machinery Listings</small></div></div>
+  <div class="col-md-4"><div class="umi-card umi-stat-card p-3"><div class="h3 fw-bold mb-0">{{ stats.categories }}</div><small class="text-muted">Equipment Categories</small></div></div>
+  <div class="col-md-4"><div class="umi-card umi-stat-card p-3"><div class="h3 fw-bold mb-0">{{ stats.sellers }}</div><small class="text-muted">Registered Sellers</small></div></div>
+</div>
+
+<div class="umi-card p-4 p-md-5 mb-4">
+  <h2 class="h4 fw-bold mb-3">Our Mission</h2>
+  <p class="text-secondary mb-3">UsedMachineIndia simplifies buying and selling pre-owned industrial equipment across India. Instead of relying on scattered classifieds and slow brokers, factories can compare detailed technical specifications, verify seller credentials, and submit direct enquiries in one organized platform.</p>
+  <div class="row g-4 mt-1">
+    <div class="col-md-4">
+      <div class="p-3 rounded-3 bg-light border h-100">
+        <h3 class="h6 fw-bold"><i class="bi bi-cart-check text-warning me-1"></i> For Buyers</h3>
+        <p class="small text-muted mb-2">Browse used industrial equipment by category, condition, city, and price, and send enquiries directly to sellers.</p>
+        <a href="{% url 'accounts:register' %}?role=BUYER" class="small fw-semibold text-decoration-none">Register as Buyer &rarr;</a>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="p-3 rounded-3 bg-light border h-100">
+        <h3 class="h6 fw-bold"><i class="bi bi-shop text-warning me-1"></i> For Sellers</h3>
+        <p class="small text-muted mb-2">Maintain a verified seller profile, list machinery with images and specs, and manage buyer enquiries cleanly.</p>
+        <a href="{% url 'core:seller_info' %}" class="small fw-semibold text-decoration-none">Seller Information &rarr;</a>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="p-3 rounded-3 bg-light border h-100">
+        <h3 class="h6 fw-bold"><i class="bi bi-shield-check text-warning me-1"></i> For Administrators</h3>
+        <p class="small text-muted mb-2">Verify sellers, moderate listings, review buyer enquiries, and monitor contact messages from one panel.</p>
+        <a href="{% url 'core:how_it_works' %}" class="small fw-semibold text-decoration-none">How It Works &rarr;</a>
       </div>
     </div>
   </div>
+</div>
+
+<div class="d-flex flex-wrap gap-2">
+  <a href="{% url 'listings:list' %}" class="btn btn-umi px-4">Browse Machinery</a>
+  <a href="{% url 'core:contact' %}" class="btn btn-outline-dark px-4">Contact Us</a>
 </div>
 {% endblock %}

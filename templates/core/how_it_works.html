@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}How It Works — UsedMachineIndia{% endblock %}
+{% block content %}
+<section class="umi-hero mb-5" style="background-image: url('{% static 'images/hero_factory.svg' %}'); padding: 2.75rem 2.25rem;">
+  <div class="umi-hero-content">
+    <span class="umi-pill mb-3"><i class="bi bi-diagram-3"></i> Step-by-Step Guide</span>
+    <h1 class="display-6 fw-bold mb-2">How UsedMachineIndia Works</h1>
+    <p class="lead text-light opacity-75 mb-4" style="max-width: 650px;">A transparent, direct marketplace connecting Indian industrial machinery buyers and sellers from discovery to factory inspection.</p>
+    <div class="d-flex flex-wrap gap-2">
+      <a href="{% url 'listings:list' %}" class="btn btn-umi px-4"><i class="bi bi-search me-1"></i>Browse Machinery</a>
+      <a href="{% url 'accounts:register' %}?role=BUYER" class="btn btn-outline-light px-4">Register as Buyer</a>
+      <a href="{% url 'accounts:register' %}?role=SELLER" class="btn btn-outline-warning px-4">Register as Seller</a>
+    </div>
+  </div>
+</section>
+
+<div class="row g-4 mb-5">
+  <div class="col-lg-6">
+    <div class="umi-card p-4 p-md-5 h-100">
+      <div class="umi-section-eyebrow">For Buyers</div>
+      <h2 class="h4 fw-bold mb-4"><i class="bi bi-cart-check text-warning me-2"></i>Buying Used Machinery</h2>
+      <div class="d-flex flex-column gap-4">
+        <div class="d-flex gap-3">
+          <div class="umi-step-num flex-shrink-0 mb-0">01</div>
+          <div>
+            <h3 class="h6 fw-bold mb-1">Search &amp; Shortlist</h3>
+            <p class="small text-muted mb-0">Filter machines by category, brand, manufacturing year, condition, city, and price range.</p>
+          </div>
+        </div>
+        <div class="d-flex gap-3">
+          <div class="umi-step-num flex-shrink-0 mb-0">02</div>
+          <div>
+            <h3 class="h6 fw-bold mb-1">Review Specifications &amp; Seller Profile</h3>
+            <p class="small text-muted mb-0">Check power, capacity, dimensions, photos, and seller verification status before reaching out.</p>
+          </div>
+        </div>
+        <div class="d-flex gap-3">
+          <div class="umi-step-num flex-shrink-0 mb-0">03</div>
+          <div>
+            <h3 class="h6 fw-bold mb-1">Submit a Direct Enquiry</h3>
+            <p class="small text-muted mb-0">Share your phone number, optional offer price, and preferred inspection schedule directly with the seller.</p>
+          </div>
+        </div>
+        <div class="d-flex gap-3">
+          <div class="umi-step-num flex-shrink-0 mb-0">04</div>
+          <div>
+            <h3 class="h6 fw-bold mb-1">Inspect &amp; Finalize Directly</h3>
+            <p class="small text-muted mb-0">Coordinate an on-site trial run at the seller's facility and complete the purchase with zero middlemen.</p>
+          </div>
+        </div>
+      </div>
+      <a href="{% url 'accounts:register' %}?role=BUYER" class="btn btn-umi-dark mt-4">Create Buyer Account</a>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="umi-card p-4 p-md-5 h-100">
+      <div class="umi-section-eyebrow">For Sellers</div>
+      <h2 class="h4 fw-bold mb-4"><i class="bi bi-shop text-warning me-2"></i>Selling Used Machinery</h2>
+      <div class="d-flex flex-column gap-4">
+        <div class="d-flex gap-3">
+          <div class="umi-step-num flex-shrink-0 mb-0">01</div>
+          <div>
+            <h3 class="h6 fw-bold mb-1">Create Your Seller Account</h3>
+            <p class="small text-muted mb-0">Register as a Seller and complete your company profile with GST details, city, and business summary.</p>
+          </div>
+        </div>
+        <div class="d-flex gap-3">
+          <div class="umi-step-num flex-shrink-0 mb-0">02</div>
+          <div>
+            <h3 class="h6 fw-bold mb-1">Get Admin Verification</h3>
+            <p class="small text-muted mb-0">Administrators review business details and mark trusted suppliers with a Verified badge.</p>
+          </div>
+        </div>
+        <div class="d-flex gap-3">
+          <div class="umi-step-num flex-shrink-0 mb-0">03</div>
+          <div>
+            <h3 class="h6 fw-bold mb-1">Post Detailed Listings</h3>
+            <p class="small text-muted mb-0">Add category, brand, year, condition, asking price, technical specifications, and machine photographs.</p>
+          </div>
+        </div>
+        <div class="d-flex gap-3">
+          <div class="umi-step-num flex-shrink-0 mb-0">04</div>
+          <div>
+            <h3 class="h6 fw-bold mb-1">Manage Buyer Enquiries</h3>
+            <p class="small text-muted mb-0">Track enquiries from your seller dashboard and update status through Open, Contacted, Negotiating, and Closed.</p>
+          </div>
+        </div>
+      </div>
+      <div class="d-flex flex-wrap gap-2 mt-4">
+        <a href="{% url 'accounts:register' %}?role=SELLER" class="btn btn-umi">Start Selling</a>
+        <a href="{% url 'core:seller_info' %}" class="btn btn-outline-dark">Seller Information</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<section class="umi-card p-4 p-md-5">
+  <div class="umi-section-eyebrow">Quick Answers</div>
+  <h2 class="h4 fw-bold mb-4">Frequently Asked Questions</h2>
+  <div class="accordion accordion-flush" id="faqAccordion">
+    <div class="accordion-item">
+      <h3 class="accordion-header">
+        <button class="accordion-button fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#faq1">
+          Do I need an account to browse machinery listings?
+        </button>
+      </h3>
+      <div id="faq1" class="accordion-collapse collapse show" data-bs-parent="#faqAccordion">
+        <div class="accordion-body text-secondary small">No. Anyone can browse categories, search and filter machinery, view seller profiles, and inspect machine specifications. An account is only required to submit enquiries or post listings.</div>
+      </div>
+    </div>
+    <div class="accordion-item">
+      <h3 class="accordion-header">
+        <button class="accordion-button collapsed fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#faq2">
+          How are sellers verified on UsedMachineIndia?
+        </button>
+      </h3>
+      <div id="faq2" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+        <div class="accordion-body text-secondary small">Our admin team reviews seller business details (company name, location, and optional GST number) inside the admin management panel before awarding the Verified badge.</div>
+      </div>
+    </div>
+    <div class="accordion-item">
+      <h3 class="accordion-header">
+        <button class="accordion-button collapsed fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#faq3">
+          Can buyers inspect machinery before finalizing a deal?
+        </button>
+      </h3>
+      <div id="faq3" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+        <div class="accordion-body text-secondary small">Yes. UsedMachineIndia connects buyers and sellers directly so you can schedule an in-person factory visit and live trial run before closing.</div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

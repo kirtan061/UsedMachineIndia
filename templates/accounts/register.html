@@ -5,7 +5,12 @@
   <div class="col-lg-8">
     <div class="umi-card p-4">
       <h1 class="h3 fw-bold mb-1">Create Account</h1>
-      <p class="text-muted mb-4">Register as a Buyer to enquire or as a Seller to list used industrial machinery.</p>
+      <p class="text-muted mb-3">Register as a Buyer to enquire or as a Seller to list used industrial machinery.</p>
+      {% if preselected_role %}
+        <div class="alert alert-warning py-2 small mb-3">
+          <i class="bi bi-check-circle-fill me-1"></i>Pre-selected role: <strong>{{ preselected_role|title }}</strong> (you can switch it below anytime before submitting).
+        </div>
+      {% endif %}
       <form method="post" novalidate>
         {% csrf_token %}
         {% if form.non_field_errors %}

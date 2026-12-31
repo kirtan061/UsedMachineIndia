@@ -89,7 +89,7 @@ class MarketplaceWeek1Tests(TestCase):
         )
 
     def test_all_six_apps_registered_and_public_pages_ok(self):
-        for app in ("core", "accounts", "listings", "enquiries", "sellers", "admin_panel"):
+        for app in ("core", "accounts", "listings", "enquiries", "sellers", "dashboard"):
             self.assertTrue(any(entry.startswith(app) for entry in settings.INSTALLED_APPS), f"Missing {app}")
 
         for url_name in ("core:home", "core:about", "core:contact", "listings:list", "sellers:list", "accounts:login", "accounts:register"):
@@ -153,21 +153,21 @@ class MarketplaceWeek1Tests(TestCase):
             f"{reverse('accounts:login')}?next={reverse('listings:create')}",
         )
         self.assertRedirects(
-            self.client.get(reverse("admin_panel:dashboard")),
-            f"{reverse('accounts:login')}?next={reverse('admin_panel:dashboard')}",
+            self.client.get(reverse("dashboard:dashboard")),
+            f"{reverse('accounts:login')}?next={reverse('dashboard:dashboard')}",
         )
 
         # Buyer blocked from seller & admin routes
         self.client.force_login(self.buyer)
         self.assertEqual(self.client.get(reverse("listings:create")).status_code, 403)
         self.assertEqual(self.client.get(reverse("sellers:dashboard")).status_code, 403)
-        self.assertEqual(self.client.get(reverse("admin_panel:dashboard")).status_code, 403)
+        self.assertEqual(self.client.get(reverse("dashboard:dashboard")).status_code, 403)
 
         # Other seller cannot edit or delete seller1's listing
         self.client.force_login(self.other_seller)
         self.assertEqual(self.client.get(reverse("listings:edit", args=[self.listing.pk])).status_code, 403)
         self.assertEqual(self.client.get(reverse("listings:delete", args=[self.listing.pk])).status_code, 403)
-        self.assertEqual(self.client.get(reverse("admin_panel:dashboard")).status_code, 403)
+        self.assertEqual(self.client.get(reverse("dashboard:dashboard")).status_code, 403)
 
     def test_listing_create_with_image_and_invalid_price(self):
         with self.settings(MEDIA_ROOT=self.temp_media):
@@ -238,14 +238,14 @@ class MarketplaceWeek1Tests(TestCase):
         enq.refresh_from_db()
         self.assertEqual(enq.status, BuyerEnquiry.Status.CONTACTED)
 
-    def test_admin_panel_and_seller_verification(self):
+    def test_dashboard_and_seller_verification(self):
         self.client.force_login(self.admin)
-        resp = self.client.get(reverse("admin_panel:dashboard"))
+        resp = self.client.get(reverse("dashboard:dashboard"))
         self.assertEqual(resp.status_code, 200)
         self.assertFalse(self.seller_profile.is_verified)
 
-        toggle = self.client.post(reverse("admin_panel:toggle_seller_verify", args=[self.seller_profile.pk]))
-        self.assertRedirects(toggle, reverse("admin_panel:dashboard"))
+        toggle = self.client.post(reverse("dashboard:toggle_seller_verify", args=[self.seller_profile.pk]))
+        self.assertRedirects(toggle, reverse("dashboard:dashboard"))
         self.seller_profile.refresh_from_db()
         self.assertTrue(self.seller_profile.is_verified)
 
@@ -314,14 +314,14 @@ class MarketplaceWeek1Tests(TestCase):
     def test_admin_listing_status_moderation(self):
         self.client.force_login(self.admin)
         resp = self.client.post(
-            reverse("admin_panel:update_listing_status", args=[self.listing.pk]),
+            reverse("dashboard:update_listing_status", args=[self.listing.pk]),
             {"status": MachineryListing.Status.SOLD},
         )
-        self.assertRedirects(resp, reverse("admin_panel:dashboard"))
+        self.assertRedirects(resp, reverse("dashboard:dashboard"))
         self.listing.refresh_from_db()
         self.assertEqual(self.listing.status, MachineryListing.Status.SOLD)
 
-        dash = self.client.get(reverse("admin_panel:dashboard"))
+        dash = self.client.get(reverse("dashboard:dashboard"))
         self.assertContains(dash, "Listings Moderation")
         self.assertContains(dash, "Recent Buyer Enquiries")
         self.assertContains(dash, "Contact Messages")
@@ -398,3 +398,100 @@ class MarketplaceWeek1Tests(TestCase):
         buyer_reg = self.client.get(reverse("accounts:register") + "?role=BUYER")
         self.assertEqual(buyer_reg.status_code, 200)
         self.assertEqual(buyer_reg.context["form"].initial.get("role"), User.Role.BUYER)
+
+        # Invalid or privileged role query parameters must not be preselected
+        admin_reg = self.client.get(reverse("accounts:register") + "?role=ADMIN")
+        self.assertEqual(admin_reg.status_code, 200)
+        self.assertEqual(admin_reg.context["preselected_role"], "")
+
+        # POSTing role=ADMIN must be rejected by registration form
+        bad_post = self.client.post(
+            reverse("accounts:register"),
+            {
+                "username": "badadmin",
+                "email": "badadmin@example.com",
+                "role": User.Role.ADMIN,
+                "password1": "ValidPass!2026",
+                "password2": "ValidPass!2026",
+            },
+        )
+        self.assertEqual(bad_post.status_code, 200)
+        self.assertFalse(User.objects.filter(username="badadmin").exists())
+
+    def test_week2_home_seller_info_and_status_filtering(self):
+        inactive_listing = MachineryListing.objects.create(
+            seller=self.seller,
+            category=self.category,
+            title="Hidden Inactive Machine",
+            brand="HMT",
+            year_of_manufacture=2018,
+            condition=MachineryListing.Condition.GOOD,
+            price=Decimal("300000.00"),
+            location_city="Ahmedabad",
+            location_state="Gujarat",
+            specifications="Inactive specs",
+            status=MachineryListing.Status.INACTIVE,
+        )
+
+        home = self.client.get(reverse("core:home"))
+        self.assertEqual(home.status_code, 200)
+        self.assertContains(home, "CNC Lathe LMW LL20T")
+        self.assertNotContains(home, "Hidden Inactive Machine")
+        self.assertEqual(home.context["stats"]["listings"], 1)
+        self.assertEqual(home.context["stats"]["sellers"], 1)
+        self.assertContains(home, "Registered Sellers")
+
+        # Non-active listing detail blocked for anonymous & other buyers, allowed for owner
+        self.assertEqual(self.client.get(reverse("listings:detail", args=[inactive_listing.pk])).status_code, 403)
+        self.client.force_login(self.buyer)
+        self.assertEqual(self.client.get(reverse("listings:detail", args=[inactive_listing.pk])).status_code, 403)
+        self.client.force_login(self.seller)
+        self.assertEqual(self.client.get(reverse("listings:detail", args=[inactive_listing.pk])).status_code, 200)
+
+        # Seller detail hides inactive listings and renders listing card
+        seller_detail = self.client.get(reverse("sellers:detail", args=[self.seller_profile.pk]))
+        self.assertEqual(seller_detail.status_code, 200)
+        self.assertContains(seller_detail, "CNC Lathe LMW LL20T")
+        self.assertNotContains(seller_detail, "Hidden Inactive Machine")
+
+        # Authenticated seller sees Post a Machine CTA on seller_info
+        seller_info = self.client.get(reverse("core:seller_info"))
+        self.assertEqual(seller_info.status_code, 200)
+        self.assertContains(seller_info, reverse("listings:create"))
+        self.assertContains(seller_info, reverse("sellers:dashboard"))
+
+        # Authenticated user visiting register is redirected to profile
+        self.assertRedirects(self.client.get(reverse("accounts:register")), reverse("accounts:profile"))
+
+    def test_contact_whitespace_validation_and_error_message_tag(self):
+        from django.contrib.messages import constants as message_constants
+
+        self.assertEqual(settings.MESSAGE_TAGS.get(message_constants.ERROR), "danger")
+
+        whitespace = self.client.post(
+            reverse("core:contact"),
+            {"name": "   ", "email": "valid@example.com", "subject": "   ", "message": "   "},
+        )
+        self.assertEqual(whitespace.status_code, 200)
+        self.assertEqual(ContactMessage.objects.count(), 0)
+
+
+class Week1SetupSmokeTests(TestCase):
+    """Step 2 smoke checks: server/app registration, URL routing, static/media config, and responsive layout."""
+
+    def test_apps_and_static_media_configuration(self):
+        for app in ("core", "accounts", "listings", "enquiries", "sellers", "dashboard"):
+            self.assertTrue(any(entry.startswith(app) for entry in settings.INSTALLED_APPS))
+        self.assertTrue(settings.BASE_DIR.joinpath("templates").is_dir())
+        self.assertTrue(settings.BASE_DIR.joinpath("static").is_dir())
+        self.assertTrue(settings.BASE_DIR.joinpath("media").is_dir())
+        self.assertEqual(settings.STATIC_URL, "/static/")
+        self.assertEqual(settings.MEDIA_URL, "/media/")
+
+    def test_url_routing_and_responsive_base_layout(self):
+        for url_name in ("core:home", "core:about", "core:how_it_works", "core:seller_info", "core:contact", "listings:list", "sellers:list"):
+            resp = self.client.get(reverse(url_name))
+            self.assertEqual(resp.status_code, 200)
+            self.assertContains(resp, 'name="viewport"')
+            self.assertContains(resp, "navbar-toggler")
+            self.assertContains(resp, "css/style.css")

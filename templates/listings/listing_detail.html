@@ -106,7 +106,7 @@
           <i class="bi bi-lock me-1"></i>Sign in as a Buyer to contact the seller and submit an offer.
         </div>
         <a href="{% url 'accounts:login' %}?next={{ request.path }}" class="btn btn-umi w-100 py-2">Login to Enquire</a>
-        <a href="{% url 'accounts:register' %}" class="btn btn-outline-dark w-100 btn-sm mt-2">Create Free Buyer Account</a>
+        <a href="{% url 'accounts:register' %}?role=BUYER" class="btn btn-outline-dark w-100 btn-sm mt-2">Create Free Buyer Account</a>
       {% endif %}
     </div>
   </div>

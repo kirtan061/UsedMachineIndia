@@ -28,7 +28,7 @@ def dashboard(request):
     recent_messages = ContactMessage.objects.all()[:5]
     return render(
         request,
-        "admin_panel/dashboard.html",
+        "dashboard/dashboard.html",
         {
             "stats": stats,
             "seller_profiles": seller_profiles,
@@ -48,7 +48,7 @@ def toggle_seller_verification(request, pk):
         seller_profile.save(update_fields=["is_verified"])
         state_label = "verified" if seller_profile.is_verified else "unverified"
         messages.success(request, f"Seller '{seller_profile.business_name}' marked as {state_label}.")
-    return redirect("admin_panel:dashboard")
+    return redirect("dashboard:dashboard")
 
 
 @admin_required
@@ -63,4 +63,4 @@ def update_listing_status(request, pk):
             messages.success(request, f"Listing '{listing.title}' status set to {listing.get_status_display()}.")
         else:
             messages.error(request, "Invalid listing status.")
-    return redirect("admin_panel:dashboard")
+    return redirect("dashboard:dashboard")

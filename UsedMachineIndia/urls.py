@@ -10,7 +10,7 @@ urlpatterns = [
     path("machinery/", include("listings.urls")),
     path("enquiries/", include("enquiries.urls")),
     path("sellers/", include("sellers.urls")),
-    path("admin-panel/", include("admin_panel.urls")),
+    path("dashboard/", include("dashboard.urls")),
 ]
 
 if settings.DEBUG:

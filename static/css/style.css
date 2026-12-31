@@ -421,6 +421,12 @@ main {
   color: #ffffff;
 }
 
+@media (min-width: 768px) {
+  .umi-border-md-start {
+    border-left: 1px solid var(--umi-border);
+  }
+}
+
 @media (max-width: 767.98px) {
   .umi-hero {
     padding: 2.25rem 1.35rem;

@@ -38,7 +38,7 @@
         <div class="d-flex flex-column flex-lg-row align-items-lg-center gap-2">
           {% if user.is_authenticated %}
             {% if user.is_admin_user %}
-              <a class="btn btn-sm btn-outline-warning px-3" href="{% url 'admin_panel:dashboard' %}"><i class="bi bi-speedometer2 me-1"></i>Admin Panel</a>
+              <a class="btn btn-sm btn-outline-warning px-3" href="{% url 'dashboard:dashboard' %}"><i class="bi bi-speedometer2 me-1"></i>Dashboard</a>
             {% elif user.is_seller %}
               <a class="btn btn-sm btn-umi px-3" href="{% url 'listings:create' %}"><i class="bi bi-plus-circle me-1"></i>Post Machine</a>
               <a class="btn btn-sm btn-outline-light px-3" href="{% url 'sellers:dashboard' %}">Dashboard</a>

@@ -12,7 +12,7 @@
         {% if user.is_seller %}
           <a href="{% url 'sellers:dashboard' %}" class="btn btn-sm btn-outline-dark">Seller Dashboard</a>
         {% elif user.is_admin_user %}
-          <a href="{% url 'admin_panel:dashboard' %}" class="btn btn-sm btn-outline-dark">Admin Panel</a>
+          <a href="{% url 'dashboard:dashboard' %}" class="btn btn-sm btn-outline-dark">Admin Dashboard</a>
         {% else %}
           <a href="{% url 'enquiries:my_enquiries' %}" class="btn btn-sm btn-outline-dark">My Enquiries</a>
         {% endif %}

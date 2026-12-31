@@ -1,6 +1,7 @@
 import os
 from pathlib import Path
 
+from django.contrib.messages import constants as message_constants
 from django.core.exceptions import ImproperlyConfigured
 from dotenv import load_dotenv
 
@@ -37,7 +38,7 @@ INSTALLED_APPS = [
     "listings.apps.ListingsConfig",
     "enquiries.apps.EnquiriesConfig",
     "sellers.apps.SellersConfig",
-    "admin_panel.apps.AdminPanelConfig",
+    "dashboard.apps.DashboardConfig",
 ]
 
 MIDDLEWARE = [
@@ -110,3 +111,7 @@ SESSION_COOKIE_HTTPONLY = True
 CSRF_COOKIE_HTTPONLY = True
 SESSION_COOKIE_SAMESITE = "Lax"
 CSRF_COOKIE_SAMESITE = "Lax"
+
+MESSAGE_TAGS = {
+    message_constants.ERROR: "danger",
+}

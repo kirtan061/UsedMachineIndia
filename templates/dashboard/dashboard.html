@@ -32,7 +32,7 @@
                 <td class="small">{{ seller.city|default:"—" }}</td>
                 <td>{% if seller.is_verified %}<span class="badge bg-success-subtle text-success">Verified</span>{% else %}<span class="badge bg-warning-subtle text-dark">Pending</span>{% endif %}</td>
                 <td>
-                  <form method="post" action="{% url 'admin_panel:toggle_seller_verify' seller.pk %}">
+                  <form method="post" action="{% url 'dashboard:toggle_seller_verify' seller.pk %}">
                     {% csrf_token %}
                     <button type="submit" class="btn btn-sm btn-outline-dark">{% if seller.is_verified %}Revoke{% else %}Verify{% endif %}</button>
                   </form>
@@ -60,7 +60,7 @@
                 <td class="small">₹{{ item.price|inr }}</td>
                 <td class="small">{{ item.seller.username }}</td>
                 <td>
-                  <form method="post" action="{% url 'admin_panel:update_listing_status' item.pk %}" class="d-flex gap-1">
+                  <form method="post" action="{% url 'dashboard:update_listing_status' item.pk %}" class="d-flex gap-1">
                     {% csrf_token %}
                     <select name="status" class="form-select form-select-sm" style="min-width: 118px;">
                       {% for val, label in listing_status_choices %}

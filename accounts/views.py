@@ -22,7 +22,7 @@ class UserLoginView(LoginView):
             return next_url
         user = self.request.user
         if user.is_admin_user:
-            return "/admin-panel/"
+            return "/dashboard/"
         if user.is_seller:
             return "/sellers/dashboard/"
         return "/accounts/profile/"

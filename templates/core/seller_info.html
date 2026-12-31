@@ -118,6 +118,13 @@
 <section class="umi-cta text-center">
   <h2 class="h3 fw-bold mb-2">Ready to Reach Industrial Buyers Across India?</h2>
   <p class="text-light opacity-75 mb-4">Set up your seller profile in under two minutes and list your first machine today.</p>
-  <a href="{% url 'accounts:register' %}?role=SELLER" class="btn btn-umi btn-lg px-4"><i class="bi bi-shop me-1"></i>Create Seller Account</a>
+  {% if user.is_authenticated and user.is_seller %}
+    <div class="d-flex flex-wrap justify-content-center gap-2">
+      <a href="{% url 'listings:create' %}" class="btn btn-umi btn-lg px-4"><i class="bi bi-plus-circle me-1"></i>Post a Machine</a>
+      <a href="{% url 'sellers:dashboard' %}" class="btn btn-outline-light btn-lg px-4">Seller Dashboard</a>
+    </div>
+  {% else %}
+    <a href="{% url 'accounts:register' %}?role=SELLER" class="btn btn-umi btn-lg px-4"><i class="bi bi-shop me-1"></i>Create Seller Account</a>
+  {% endif %}
 </section>
 {% endblock %}

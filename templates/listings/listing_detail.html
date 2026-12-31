@@ -27,7 +27,23 @@
           <span class="badge bg-success-subtle text-success">{{ listing.get_status_display }}</span>
         </div>
         <h1 class="h2 fw-bold mb-2">{{ listing.title }}</h1>
-        <div class="display-6 fw-bold text-dark mb-4">₹{{ listing.price|inr }}</div>
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+          <div class="display-6 fw-bold text-dark mb-0">₹{{ listing.price|inr }}</div>
+          <div class="d-flex flex-wrap gap-2 no-print">
+            {% if user.is_authenticated %}
+              <form method="post" action="{% url 'listings:toggle_save' listing.pk %}">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ request.path }}">
+                <button type="submit" class="btn btn-sm {% if is_saved %}btn-umi{% else %}btn-outline-dark{% endif %}">
+                  <i class="bi {% if is_saved %}bi-bookmark-fill{% else %}bi-bookmark{% endif %} me-1"></i>{% if is_saved %}Saved{% else %}Save{% endif %}
+                </button>
+              </form>
+            {% endif %}
+            <a href="{% url 'listings:compare' %}?ids={{ listing.pk }}" class="btn btn-sm btn-outline-dark"><i class="bi bi-layout-split me-1"></i>Compare</a>
+            <button type="button" id="copyShareLink" data-url="{{ request.build_absolute_uri }}" class="btn btn-sm btn-outline-dark"><i class="bi bi-share me-1"></i>Copy Link</button>
+            <button type="button" id="printSpecSheet" class="btn btn-sm btn-outline-dark"><i class="bi bi-printer me-1"></i>Print Spec</button>
+          </div>
+        </div>
 
         <div class="row g-3 mb-4">
           <div class="col-6 col-md-3">
@@ -108,6 +124,35 @@
         <a href="{% url 'accounts:login' %}?next={{ request.path }}" class="btn btn-umi w-100 py-2">Login to Enquire</a>
         <a href="{% url 'accounts:register' %}?role=BUYER" class="btn btn-outline-dark w-100 btn-sm mt-2">Create Free Buyer Account</a>
       {% endif %}
+    </div>
+
+    <div class="umi-card p-4 mt-3 no-print" id="emiCalculator" data-price="{{ listing.price }}">
+      <h2 class="h6 fw-bold mb-1"><i class="bi bi-calculator text-warning me-1"></i>Estimated EMI Calculator</h2>
+      <p class="small text-muted mb-3">Quick financing estimate for planning your machinery budget.</p>
+      <div class="row g-2 mb-3">
+        <div class="col-4">
+          <label class="form-label small mb-1" for="emiDownPct">Down %</label>
+          <input type="number" id="emiDownPct" class="form-control form-control-sm" value="20" min="0" max="90" step="5">
+        </div>
+        <div class="col-4">
+          <label class="form-label small mb-1" for="emiRate">Rate %</label>
+          <input type="number" id="emiRate" class="form-control form-control-sm" value="11" min="0" max="30" step="0.5">
+        </div>
+        <div class="col-4">
+          <label class="form-label small mb-1" for="emiTenure">Months</label>
+          <input type="number" id="emiTenure" class="form-control form-control-sm" value="36" min="6" max="120" step="6">
+        </div>
+      </div>
+      <div class="p-3 rounded-3 bg-light border d-flex justify-content-between align-items-center">
+        <div>
+          <div class="text-muted" style="font-size: 0.7rem;">Loan Amount</div>
+          <div class="fw-semibold small" id="emiLoanAmount">₹0</div>
+        </div>
+        <div class="text-end">
+          <div class="text-muted" style="font-size: 0.7rem;">Est. Monthly EMI</div>
+          <div class="fw-bold text-dark" id="emiMonthly">₹0/mo</div>
+        </div>
+      </div>
     </div>
   </div>
 </div>

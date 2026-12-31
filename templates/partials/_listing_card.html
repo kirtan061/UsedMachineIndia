@@ -1,14 +1,25 @@
 {% load static marketplace_tags %}
 <article class="umi-card umi-card-hover h-100 d-flex flex-column overflow-hidden">
-  <a href="{% url 'listings:detail' item.pk %}" class="umi-thumb-wrap d-block"{% if compact %} style="height: 170px;"{% endif %}>
-    {% if item.main_image %}
-      <img src="{{ item.main_image.url }}" class="umi-thumb" alt="{{ item.title }}" width="640" height="360" loading="lazy" decoding="async">
-    {% else %}
-      <img src="{% static item.category.slug|category_image %}" class="umi-thumb" alt="{{ item.title }}" width="640" height="360" loading="lazy" decoding="async">
+  <div class="umi-thumb-wrap">
+    <a href="{% url 'listings:detail' item.pk %}" class="d-block w-100 h-100">
+      {% if item.main_image %}
+        <img src="{{ item.main_image.url }}" class="umi-thumb" alt="{{ item.title }}" loading="lazy" decoding="async">
+      {% else %}
+        <img src="{% static item.category.slug|category_image %}" class="umi-thumb" alt="{{ item.title }}" loading="lazy" decoding="async">
+      {% endif %}
+    </a>
+    {% if user.is_authenticated %}
+      <form method="post" action="{% url 'listings:toggle_save' item.pk %}" class="no-print">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+        <button type="submit" class="umi-save-btn {% if saved_ids and item.pk in saved_ids %}is-saved{% endif %}" title="{% if saved_ids and item.pk in saved_ids %}Remove from shortlist{% else %}Save to shortlist{% endif %}" aria-label="Save listing">
+          <i class="bi {% if saved_ids and item.pk in saved_ids %}bi-bookmark-fill{% else %}bi-bookmark{% endif %}"></i>
+        </button>
+      </form>
     {% endif %}
     <span class="umi-overlay-badge {{ item.condition|condition_badge }}">{{ item.get_condition_display }}</span>
     <span class="umi-overlay-cat">{{ item.category.name }}</span>
-  </a>
+  </div>
   <div class="p-3 d-flex flex-column flex-grow-1">
     <h3 class="h6 fw-bold mb-2">
       <a href="{% url 'listings:detail' item.pk %}" class="text-decoration-none text-dark">{{ item.title }}</a>
@@ -27,7 +38,10 @@
         <div class="text-muted" style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.04em;">Asking Price</div>
         <div class="umi-price"{% if compact %} style="font-size: 1.05rem;"{% endif %}>₹{{ item.price|inr }}</div>
       </div>
-      <a href="{% url 'listings:detail' item.pk %}" class="btn btn-sm btn-umi-dark px-3">View Details</a>
+      <div class="d-flex gap-1 align-items-center">
+        <a href="{% url 'listings:compare' %}?ids={{ item.pk }}" class="btn btn-sm btn-outline-secondary" title="Compare this machine" aria-label="Compare"><i class="bi bi-layout-split"></i></a>
+        <a href="{% url 'listings:detail' item.pk %}" class="btn btn-sm btn-umi-dark px-3">View Details</a>
+      </div>
     </div>
   </div>
 </article>

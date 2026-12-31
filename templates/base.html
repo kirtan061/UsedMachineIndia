@@ -43,6 +43,7 @@
               <a class="btn btn-sm btn-umi px-3" href="{% url 'listings:create' %}"><i class="bi bi-plus-circle me-1"></i>Post Machine</a>
               <a class="btn btn-sm btn-outline-light px-3" href="{% url 'sellers:dashboard' %}">Dashboard</a>
             {% else %}
+              <a class="btn btn-sm btn-outline-light px-3" href="{% url 'listings:saved' %}" title="Saved Shortlist"><i class="bi bi-bookmark-heart"></i></a>
               <a class="btn btn-sm btn-outline-light px-3" href="{% url 'enquiries:my_enquiries' %}"><i class="bi bi-chat-left-text me-1"></i>My Enquiries</a>
             {% endif %}
             <a class="btn btn-sm btn-outline-light px-3" href="{% url 'accounts:profile' %}">

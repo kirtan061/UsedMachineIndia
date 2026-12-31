@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% load marketplace_tags %}
+{% block title %}Saved Machinery Shortlist — UsedMachineIndia{% endblock %}
+{% block content %}
+<div class="umi-page-header d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+  <div>
+    <div class="umi-section-eyebrow">Your Shortlist</div>
+    <h1 class="h3 fw-bold mb-0"><i class="bi bi-bookmark-heart text-warning me-2"></i>Saved Machinery</h1>
+    <small class="text-muted">{{ listings|length }} machine{{ listings|length|pluralize }} shortlisted for review or comparison.</small>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    {% if listings|length >= 2 %}
+      <a href="{% url 'listings:compare' %}?ids={{ compare_ids }}" class="btn btn-umi px-3">
+        <i class="bi bi-layout-split me-1"></i>Compare Top {{ listings|slice:":3"|length }}
+      </a>
+    {% endif %}
+    <a href="{% url 'listings:list' %}" class="btn btn-outline-dark px-3">Browse More</a>
+  </div>
+</div>
+
+<div class="row g-4">
+  {% for item in listings %}
+    <div class="col-md-6 col-lg-4">
+      {% include "partials/_listing_card.html" with item=item %}
+    </div>
+  {% empty %}
+    <div class="col-12">
+      <div class="umi-card p-5 text-center">
+        <i class="bi bi-bookmark-heart fs-1 text-warning d-block mb-2"></i>
+        <h2 class="h5 fw-bold mb-1">Your shortlist is empty</h2>
+        <p class="small text-muted mb-3">Save machines you are interested in to review specifications or compare them side-by-side.</p>
+        <a href="{% url 'listings:list' %}" class="btn btn-umi px-4">Explore Machinery</a>
+      </div>
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}

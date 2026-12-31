@@ -2,7 +2,7 @@ from django.contrib import messages
 from django.db.models import Count, Q
 from django.shortcuts import redirect, render
 
-from listings.models import Category, MachineryListing
+from listings.models import Category, MachineryListing, SavedListing
 from sellers.models import SellerProfile
 
 from .forms import ContactMessageForm
@@ -27,6 +27,11 @@ def home(request):
         "categories": len(categories),
         "sellers": SellerProfile.objects.count(),
     }
+    saved_ids = set()
+    if request.user.is_authenticated:
+        saved_ids = set(
+            SavedListing.objects.filter(user=request.user).values_list("listing_id", flat=True)
+        )
     return render(
         request,
         "core/home.html",
@@ -34,6 +39,7 @@ def home(request):
             "featured_listings": featured_listings,
             "categories": categories[:8],
             "stats": stats,
+            "saved_ids": saved_ids,
         },
     )
 

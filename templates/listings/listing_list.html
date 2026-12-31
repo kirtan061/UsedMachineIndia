@@ -8,9 +8,15 @@
     <h1 class="h3 fw-bold mb-0">Machinery Listings</h1>
     <small class="text-muted">Showing {{ total_results }} active machine{{ total_results|pluralize }} across India.</small>
   </div>
-  {% if user.is_authenticated and user.is_seller %}
-    <a href="{% url 'listings:create' %}" class="btn btn-umi px-3"><i class="bi bi-plus-circle me-1"></i>Post Machine</a>
-  {% endif %}
+  <div class="d-flex flex-wrap gap-2">
+    <a href="{% url 'listings:compare' %}" class="btn btn-outline-dark px-3"><i class="bi bi-layout-split me-1"></i>Compare</a>
+    {% if user.is_authenticated %}
+      <a href="{% url 'listings:saved' %}" class="btn btn-outline-dark px-3"><i class="bi bi-bookmark-heart me-1"></i>Shortlist</a>
+      {% if user.is_seller %}
+        <a href="{% url 'listings:create' %}" class="btn btn-umi px-3"><i class="bi bi-plus-circle me-1"></i>Post Machine</a>
+      {% endif %}
+    {% endif %}
+  </div>
 </div>
 
 <form method="get" class="umi-card p-3 p-md-4 mb-4">
@@ -53,6 +59,16 @@
       <button type="submit" class="btn btn-umi" title="Apply Filters"><i class="bi bi-search"></i></button>
     </div>
   </div>
+  <div class="row g-2 g-md-3 align-items-end mt-1">
+    <div class="col-6 col-md-3">
+      <label class="form-label small fw-semibold mb-1">Min Price (₹)</label>
+      <input type="number" name="min_price" value="{{ filters.min_price }}" min="0" step="1000" class="form-control form-control-sm" placeholder="e.g. 300000">
+    </div>
+    <div class="col-6 col-md-3">
+      <label class="form-label small fw-semibold mb-1">Max Price (₹)</label>
+      <input type="number" name="max_price" value="{{ filters.max_price }}" min="0" step="1000" class="form-control form-control-sm" placeholder="e.g. 1200000">
+    </div>
+  </div>
   {% if has_filters %}
     <div class="d-flex flex-wrap align-items-center gap-2 mt-3 pt-2 border-top">
       <span class="small text-muted">Active filters:</span>
@@ -60,6 +76,8 @@
       {% if filters.category %}<span class="badge bg-light text-dark border">Category: {{ filters.category }}</span>{% endif %}
       {% if filters.condition %}<span class="badge bg-light text-dark border">Condition: {{ filters.condition }}</span>{% endif %}
       {% if filters.city %}<span class="badge bg-light text-dark border">City: {{ filters.city }}</span>{% endif %}
+      {% if filters.min_price %}<span class="badge bg-light text-dark border">Min: ₹{{ filters.min_price|inr }}</span>{% endif %}
+      {% if filters.max_price %}<span class="badge bg-light text-dark border">Max: ₹{{ filters.max_price|inr }}</span>{% endif %}
       {% if filters.sort != 'newest' %}<span class="badge bg-light text-dark border">Sorted</span>{% endif %}
       <a href="{% url 'listings:list' %}" class="btn btn-sm btn-link text-danger text-decoration-none ms-auto p-0">Clear All</a>
     </div>

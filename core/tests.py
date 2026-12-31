@@ -463,6 +463,65 @@ class MarketplaceWeek1Tests(TestCase):
         # Authenticated user visiting register is redirected to profile
         self.assertRedirects(self.client.get(reverse("accounts:register")), reverse("accounts:profile"))
 
+    def test_saved_shortlist_compare_and_price_filters(self):
+        from listings.models import SavedListing
+
+        second = MachineryListing.objects.create(
+            seller=self.seller,
+            category=self.category,
+            title="Budget Lathe 500",
+            brand="ACE",
+            year_of_manufacture=2020,
+            condition=MachineryListing.Condition.GOOD,
+            price=Decimal("250000.00"),
+            location_city="Rajkot",
+            location_state="Gujarat",
+            specifications="Budget industrial lathe",
+            status=MachineryListing.Status.ACTIVE,
+        )
+
+        # Unauthenticated users redirected when accessing shortlist/save
+        self.assertRedirects(
+            self.client.get(reverse("listings:saved")),
+            f"{reverse('accounts:login')}?next={reverse('listings:saved')}",
+        )
+
+        # Save and unsave toggle for buyer
+        self.client.force_login(self.buyer)
+        save_resp = self.client.post(reverse("listings:toggle_save", args=[self.listing.pk]))
+        self.assertRedirects(save_resp, reverse("listings:detail", args=[self.listing.pk]))
+        self.assertTrue(SavedListing.objects.filter(user=self.buyer, listing=self.listing).exists())
+
+        saved_page = self.client.get(reverse("listings:saved"))
+        self.assertContains(saved_page, self.listing.title)
+
+        unsave_resp = self.client.post(reverse("listings:toggle_save", args=[self.listing.pk]))
+        self.assertRedirects(unsave_resp, reverse("listings:detail", args=[self.listing.pk]))
+        self.assertFalse(SavedListing.objects.filter(user=self.buyer, listing=self.listing).exists())
+
+        # Price range filtering
+        mid = self.client.get(reverse("listings:list"), {"min_price": "500000", "max_price": "900000"})
+        self.assertContains(mid, self.listing.title)
+        self.assertNotContains(mid, second.title)
+
+        low = self.client.get(reverse("listings:list"), {"max_price": "300000"})
+        self.assertContains(low, second.title)
+        self.assertNotContains(low, self.listing.title)
+
+        # Side-by-side compare view
+        cmp_resp = self.client.get(reverse("listings:compare"), {"ids": f"{self.listing.pk},{second.pk}"})
+        self.assertEqual(cmp_resp.status_code, 200)
+        self.assertContains(cmp_resp, self.listing.title)
+        self.assertContains(cmp_resp, second.title)
+        self.assertContains(cmp_resp, "₹8,50,000")
+        self.assertContains(cmp_resp, "₹2,50,000")
+
+        # Detail page includes EMI calculator, Copy Link & Print Spec Sheet controls
+        detail = self.client.get(reverse("listings:detail", args=[self.listing.pk]))
+        self.assertContains(detail, "emiCalculator")
+        self.assertContains(detail, "copyShareLink")
+        self.assertContains(detail, "printSpecSheet")
+
     def test_contact_whitespace_validation_and_error_message_tag(self):
         from django.contrib.messages import constants as message_constants
 

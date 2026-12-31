@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% load static marketplace_tags %}
+{% block title %}Compare Machinery — UsedMachineIndia{% endblock %}
+{% block content %}
+<div class="umi-page-header d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+  <div>
+    <div class="umi-section-eyebrow">Side-by-Side Comparison</div>
+    <h1 class="h3 fw-bold mb-0"><i class="bi bi-layout-split text-warning me-2"></i>Compare Machinery</h1>
+    <small class="text-muted">Select up to 3 active machines to compare price, condition, year, and specifications.</small>
+  </div>
+  <a href="{% url 'listings:list' %}" class="btn btn-outline-dark px-3">Back to Listings</a>
+</div>
+
+<form method="get" action="{% url 'listings:compare' %}" id="compareForm" class="umi-card p-3 p-md-4 mb-4 no-print">
+  <div class="row g-3 align-items-end">
+    <div class="col-md-9">
+      <label class="form-label small fw-semibold mb-1">Choose up to 3 machines to compare</label>
+      <div class="row g-2">
+        {% for idx in "123" %}
+          <div class="col-md-4">
+            <select class="form-select compare-select" aria-label="Machine slot {{ idx }}">
+              <option value="">-- Select Machine {{ idx }} --</option>
+              {% for opt in available_listings %}
+                <option value="{{ opt.pk }}"
+                  {% if idx == "1" and selected_ids|length >= 1 and opt.pk == selected_ids.0 %}selected{% endif %}
+                  {% if idx == "2" and selected_ids|length >= 2 and opt.pk == selected_ids.1 %}selected{% endif %}
+                  {% if idx == "3" and selected_ids|length >= 3 and opt.pk == selected_ids.2 %}selected{% endif %}>
+                  {{ opt.title|truncatechars:34 }} (₹{{ opt.price|inr }})
+                </option>
+              {% endfor %}
+            </select>
+          </div>
+        {% endfor %}
+      </div>
+      <input type="hidden" name="ids" id="compareIdsInput" value="">
+    </div>
+    <div class="col-md-3 d-flex gap-2">
+      <button type="submit" class="btn btn-umi flex-grow-1"><i class="bi bi-arrow-left-right me-1"></i>Compare</button>
+      {% if selected %}
+        <a href="{% url 'listings:compare' %}" class="btn btn-outline-secondary" title="Reset"><i class="bi bi-x-lg"></i></a>
+      {% endif %}
+    </div>
+  </div>
+</form>
+
+{% if selected %}
+  <div class="umi-card p-0 overflow-hidden">
+    <div class="table-responsive">
+      <table class="table table-bordered align-middle mb-0 compare-table">
+        <thead class="table-light">
+          <tr>
+            <th style="min-width: 170px;">Attribute</th>
+            {% for item in selected %}
+              <th style="min-width: 220px;">
+                <a href="{% url 'listings:detail' item.pk %}" class="text-decoration-none text-dark d-block">
+                  <div class="rounded-3 overflow-hidden mb-2" style="height: 130px; background: #0f172a;">
+                    {% if item.main_image %}
+                      <img src="{{ item.main_image.url }}" class="w-100 h-100" style="object-fit: cover;" alt="{{ item.title }}">
+                    {% else %}
+                      <img src="{% static item.category.slug|category_image %}" class="w-100 h-100" style="object-fit: cover;" alt="{{ item.title }}">
+                    {% endif %}
+                  </div>
+                  <div class="fw-bold">{{ item.title }}</div>
+                </a>
+              </th>
+            {% endfor %}
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th class="bg-light">Asking Price</th>
+            {% for item in selected %}
+              <td><span class="umi-price">₹{{ item.price|inr }}</span></td>
+            {% endfor %}
+          </tr>
+          <tr>
+            <th class="bg-light">Category</th>
+            {% for item in selected %}<td>{{ item.category.name }}</td>{% endfor %}
+          </tr>
+          <tr>
+            <th class="bg-light">Condition</th>
+            {% for item in selected %}
+              <td><span class="badge {{ item.condition|condition_badge }} px-2 py-1">{{ item.get_condition_display }}</span></td>
+            {% endfor %}
+          </tr>
+          <tr>
+            <th class="bg-light">Brand</th>
+            {% for item in selected %}<td>{{ item.brand }}</td>{% endfor %}
+          </tr>
+          <tr>
+            <th class="bg-light">Model</th>
+            {% for item in selected %}<td>{{ item.model_name|default:"—" }}</td>{% endfor %}
+          </tr>
+          <tr>
+            <th class="bg-light">Year</th>
+            {% for item in selected %}<td>{{ item.year_of_manufacture }}</td>{% endfor %}
+          </tr>
+          <tr>
+            <th class="bg-light">Location</th>
+            {% for item in selected %}<td><i class="bi bi-geo-alt text-warning me-1"></i>{{ item.location_city }}, {{ item.location_state }}</td>{% endfor %}
+          </tr>
+          <tr>
+            <th class="bg-light">Seller</th>
+            {% for item in selected %}<td>{{ item.seller.company_name|default:item.seller.username }}</td>{% endfor %}
+          </tr>
+          <tr>
+            <th class="bg-light">Specifications</th>
+            {% for item in selected %}<td class="small text-secondary">{{ item.specifications|linebreaksbr }}</td>{% endfor %}
+          </tr>
+          <tr class="no-print">
+            <th class="bg-light">Action</th>
+            {% for item in selected %}
+              <td><a href="{% url 'listings:detail' item.pk %}" class="btn btn-sm btn-umi-dark w-100">View &amp; Enquire</a></td>
+            {% endfor %}
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% else %}
+  <div class="umi-card p-5 text-center text-muted">
+    <i class="bi bi-layout-split fs-1 text-warning d-block mb-2"></i>
+    <div class="fw-semibold text-dark mb-1">Pick machines above to compare them side-by-side</div>
+    <p class="small mb-0">Tip: Save machines to your shortlist to quickly compare your top 3 picks.</p>
+  </div>
+{% endif %}
+{% endblock %}

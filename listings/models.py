@@ -79,3 +79,28 @@ class MachineryListing(models.Model):
 
     def __str__(self) -> str:
         return f"{self.title} ({self.brand})"
+
+
+class SavedListing(models.Model):
+    """Shortlisted / bookmarked machinery listings saved by a user."""
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="saved_listings",
+    )
+    listing = models.ForeignKey(
+        MachineryListing,
+        on_delete=models.CASCADE,
+        related_name="saved_by",
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        constraints = [
+            models.UniqueConstraint(fields=["user", "listing"], name="unique_user_saved_listing")
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.user.username} saved {self.listing.title}"
